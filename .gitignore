@@ -1,0 +1,18 @@
+# Dependency directories
+node_modules/
+
+# Debug logs
+npm-debug.log*
+
+# Operating System Files
+.DS_Store
+
+# Local development server files
+.cache/
+
+# Backup files
+*.bak
+*.backup
+
+# Logs
+*.log
