@@ -1,0 +1,51 @@
+@import url('https://fonts.googleapis.com/css?family=Raleway:400,500,700&display=swap');
+
+.multi-button {
+  padding: 8px 10px;
+  border-radius: 50px;
+  background: rgba(0, 0, 0, 0.7);
+  border: .5px solid hsla(228,16%,63%,0.4);
+  box-shadow: 0 0 10px hsla(228,16%,63%,0.2), 4px 4px 10px hsla(228,16%,63%,0.2);
+  cursor: default;
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+}
+
+.multi-button button {
+  border: 0 solid transparent;
+  background: transparent;
+  padding: 10px 20px;
+  margin: 0 -2px;
+  color: #ffffff;
+  font-size: 14px;
+  border-radius: 12px;
+  cursor: pointer;
+  position: relative;
+  top: 0;
+  left: 0;
+  outline: none;
+  transition: background 0.2s ease-in-out;
+  font-family: 'Raleway', Arial, sans-serif;
+}
+
+.multi-button button:first-child {
+  border-top-left-radius: 40px;
+  border-bottom-left-radius: 40px;
+}
+
+.multi-button button:last-child {
+  border-top-right-radius: 40px;
+  border-bottom-right-radius: 40px;
+}
+
+.multi-button button:hover {
+  background: hsla(228,16%,25%,1);
+}
+
+.multi-button button:active {
+  outline: none;
+  background: hsla(228,16%,15%,1);
+}

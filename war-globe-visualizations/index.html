@@ -5,24 +5,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="shared/css/common.css">
+  <link rel="stylesheet" href="shared/css/button-style.css">
   <style>
     /* Additional styles for the main selector page */
     .selector-container {
       position: relative;
       width: 100%;
       height: 100vh;
-    }
-    
-    .selector-header {
-      position: absolute;
-      top: 10px;
-      left: 10px;
-      color: white;
-      background-color: rgba(0,0,0,0.7);
-      padding: 10px;
-      border-radius: 5px;
-      max-width: 300px;
-      z-index: 100;
     }
     
     iframe {
@@ -33,18 +22,21 @@
       top: 0;
       left: 0;
     }
+    
+    .multi-button button.active {
+      background: hsla(228,16%,25%,1);
+      box-shadow: inset 0 0 5px rgba(0,0,0,0.5);
+    }
   </style>
 </head>
 
 <body>
   <div class="selector-container">
-    
-    <div class="viz-switcher">
-      <label for="viz-select">Visualization: </label>
-      <select id="viz-select">
-        <option value="arc-connections" selected>Arc Connections</option>
-        <!-- More visualization options will be added here -->
-      </select>
+    <div class="multi-button">
+      <button data-viz="arc-connections" class="active">
+        Arc Connections
+      </button>
+      <!-- More visualization buttons will be added here -->
     </div>
     
     <div id="visualization-frame"></div>
@@ -53,33 +45,7 @@
   <script>
     // Default visualization
     let currentVisualization = 'arc-connections';
-    
-    // Function to load a visualization
-    function loadVisualization(vizName) {
-      // Clear any existing iframe
-      const container = document.getElementById('visualization-frame');
-      container.innerHTML = '';
-      
-      // Create iframe to load the visualization
-      const iframe = document.createElement('iframe');
-      iframe.src = `${vizName}/index.html`;
-      iframe.allow = "fullscreen";
-      container.appendChild(iframe);
-      
-      // Store current visualization
-      currentVisualization = vizName;
-    }
-    
-    
-    // Initialize with default visualization
-    document.addEventListener('DOMContentLoaded', () => {
-      loadVisualization(currentVisualization);
-      
-      // Add event listener for visualization switcher
-      document.getElementById('viz-select').addEventListener('change', (e) => {
-        loadVisualization(e.target.value);
-      });
-    });
   </script>
+  <script src="shared/js/button-controls.js"></script>
 </body>
 </html>
