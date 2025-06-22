@@ -39,12 +39,13 @@ War Globe is an interactive 3D globe visualization of historical conflicts. The 
    ```bash
    npm run dev
    ```
-   This will start a local server on port 8081.
+   This will start the build process in watch mode but does not serve the files.
 
-2. Alternatively, you can use any static file server:
+2. In a separate terminal, start a static file server:
    ```bash
    npx http-server -p 8081
    ```
+   This will serve the project files on port 8081.
 
 3. Open your browser and navigate to:
    ```
