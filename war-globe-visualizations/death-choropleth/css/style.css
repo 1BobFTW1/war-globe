@@ -1,0 +1,109 @@
+/* Death Choropleth specific styles */
+
+body {
+  margin: 0;
+  overflow: hidden;
+}
+
+#globeViz {
+  width: 100vw;
+  height: 100vh;
+  background-color: #000;
+}
+
+.info-panel {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background-color: rgba(0, 0, 0, 0.7);
+  color: white;
+  padding: 15px;
+  border-radius: 5px;
+  max-width: 300px;
+  font-family: Arial, sans-serif;
+  z-index: 10;
+}
+
+.info-panel h2 {
+  margin-top: 0;
+  font-size: 1.2em;
+}
+
+.red-text {
+  color: #ff5555;
+  font-weight: bold;
+}
+
+.green-text {
+  color: #55ff55;
+  font-weight: bold;
+}
+
+.gray-text {
+  color: #aaaaaa;
+  font-weight: bold;
+}
+
+.legend {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  background-color: rgba(0, 0, 0, 0.7);
+  padding: 10px;
+  border-radius: 5px;
+  color: white;
+  z-index: 10;
+}
+
+.legend-title {
+  font-weight: bold;
+  margin-bottom: 5px;
+}
+
+.legend-scale {
+  display: flex;
+  flex-direction: column;
+}
+
+.legend-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 5px;
+}
+
+.gradient {
+  height: 10px;
+  width: 100%;
+  background: linear-gradient(to right, #55ff55, #ffff55, #ff5555);
+  border-radius: 2px;
+}
+
+.legend-unknown {
+  display: flex;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.gray-box {
+  height: 10px;
+  width: 20px;
+  background-color: rgba(100, 100, 100, 0.6);
+  border-radius: 2px;
+  margin-right: 8px;
+}
+
+/* Tooltip style */
+.country-tooltip {
+  background-color: rgba(0, 0, 0, 0.8);
+  color: white;
+  padding: 10px;
+  border-radius: 4px;
+  font-family: Arial, sans-serif;
+  font-size: 12px;
+  pointer-events: none;
+}
+
+/* For iframe context */
+body.in-iframe .info-panel {
+  top: 70px;
+}
