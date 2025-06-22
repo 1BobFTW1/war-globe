@@ -4,20 +4,35 @@
   <title>War Globe - Conflict Visualization</title>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="../shared/css/common.css">
   <link rel="stylesheet" href="css/style.css">
   <script src="https://cdn.jsdelivr.net/npm/globe.gl"></script>
   <script src="https://d3js.org/d3.v7.min.js"></script>
+  <style>
+    /* Override styles when inside iframe */
+    body {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+    
+    .info-panel {
+      bottom: 10px;
+      left: 10px;
+      top: auto;
+    }
+  </style>
 </head>
 
 <body>
-  <div id="globeViz"></div>
-  <div id="info">
+  <div id="globeViz" class="globe-container"></div>
+  <div class="info-panel">
     <h2>Global Conflict Visualization</h2>
     <p>This visualization shows historical conflicts with arcs representing "bombs" thrown from aggressor countries to victim countries.</p>
     <p>Arc thickness represents conflict intensity.</p>
     <p>Hover over arcs to see conflict details.</p>
   </div>
-  <div id="legend">
+  <div class="legend">
     <h3>Legend</h3>
     <div class="legend-item">
       <div class="color-box" style="background-color: rgba(255,0,0,0.7);"></div>
@@ -33,6 +48,8 @@
     </div>
   </div>
 
+  <script src="../shared/js/globe-utils.js"></script>
+  <script src="js/globe-config.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

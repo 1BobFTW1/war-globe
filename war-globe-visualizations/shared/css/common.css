@@ -1,3 +1,4 @@
+/* Common CSS styles for all war-globe visualizations */
 body {
   margin: 0;
   font-family: Arial, sans-serif;
@@ -5,12 +6,12 @@ body {
   background-color: #000;
 }
 
-#globeViz {
+.globe-container {
   width: 100%;
   height: 100vh;
 }
 
-#info {
+.info-panel {
   position: absolute;
   top: 10px;
   left: 10px;
@@ -22,7 +23,7 @@ body {
   z-index: 10;
 }
 
-#legend {
+.legend {
   position: absolute;
   bottom: 20px;
   right: 20px;
@@ -49,14 +50,34 @@ h2, h3 {
   margin-top: 0;
 }
 
+/* Visualization switcher */
+.viz-switcher {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 20;
+  background-color: rgba(0,0,0,0.7);
+  padding: 10px;
+  border-radius: 5px;
+  color: white;
+}
+
+.viz-switcher select {
+  background-color: #333;
+  color: white;
+  border: 1px solid #555;
+  padding: 5px;
+  border-radius: 3px;
+}
+
 /* Responsive adjustments */
 @media (max-width: 768px) {
-  #info {
+  .info-panel {
     max-width: 200px;
     font-size: 0.9em;
   }
   
-  #legend {
+  .legend {
     bottom: 10px;
     right: 10px;
     font-size: 0.9em;

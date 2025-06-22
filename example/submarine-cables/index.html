@@ -1,0 +1,88 @@
+<head>
+  <style> body { margin: 0; } </style>
+
+  <script src="//cdn.jsdelivr.net/npm/globe.gl"></script>
+  <!--<script src="../../dist/globe.gl.js"></script>-->
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+</head>
+
+<body>
+<div id="globeViz"></div>
+
+  <script>
+    const globe = new Globe(document.getElementById('globeViz'))
+      .globeImageUrl('//cdn.jsdelivr.net/npm/three-globe/example/img/earth-dark.jpg')
+      .bumpImageUrl('//cdn.jsdelivr.net/npm/three-globe/example/img/earth-topology.png')
+      .backgroundImageUrl('//cdn.jsdelivr.net/npm/three-globe/example/img/night-sky.png');
+
+    // Create sample submarine cable data
+    const cablePaths = [];
+    
+    // Generate some sample cables across the globe
+    // North Atlantic cables
+    addCable(cablePaths, [
+      [-74.0060, 40.7128], // New York
+      [-0.1278, 51.5074]   // London
+    ], '#ff0000', 'Transatlantic-1');
+    
+    addCable(cablePaths, [
+      [-71.0589, 42.3601], // Boston
+      [-8.6291, 41.1579]   // Porto
+    ], '#00ff00', 'Transatlantic-2');
+    
+    // Pacific cables
+    addCable(cablePaths, [
+      [-122.4194, 37.7749], // San Francisco
+      [139.6917, 35.6895]   // Tokyo
+    ], '#0000ff', 'Transpacific-1');
+    
+    addCable(cablePaths, [
+      [-118.2437, 34.0522], // Los Angeles
+      [114.1095, 22.3964]   // Hong Kong
+    ], '#ffff00', 'Transpacific-2');
+    
+    // Europe to Asia
+    addCable(cablePaths, [
+      [3.3792, 6.5244],      // Lagos
+      [72.8777, 18.9687]     // Mumbai
+    ], '#ff00ff', 'Africa-Asia-1');
+    
+    addCable(cablePaths, [
+      [30.0444, 31.2357],    // Cairo
+      [103.8198, 1.3521]     // Singapore
+    ], '#00ffff', 'Europe-Asia-1');
+    
+    // Helper function to add cable with intermediate points
+    function addCable(pathsArray, endpoints, color, name) {
+      // Create intermediate points for a more realistic cable path
+      const [start, end] = endpoints;
+      const numPoints = 10;
+      const coords = [];
+      
+      for (let i = 0; i <= numPoints; i++) {
+        const t = i / numPoints;
+        // Create a slight curve by adding some randomness
+        const lat = start[1] + (end[1] - start[1]) * t + (Math.random() - 0.5) * 2;
+        const lng = start[0] + (end[0] - start[0]) * t + (Math.random() - 0.5) * 2;
+        coords.push([lng, lat]);
+      }
+      
+      pathsArray.push({
+        coords,
+        properties: { color, name }
+      });
+    }
+    
+    // Apply the data to the globe
+    globe
+      .pathsData(cablePaths)
+      .pathPoints('coords')
+      .pathPointLat(p => p[1])
+      .pathPointLng(p => p[0])
+      .pathColor(path => path.properties.color)
+      .pathLabel(path => path.properties.name)
+      .pathDashLength(0.1)
+      .pathDashGap(0.008)
+      .pathDashAnimateTime(12000);
+  </script>
+</body>
