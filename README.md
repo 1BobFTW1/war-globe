@@ -39,7 +39,7 @@ War Globe is an interactive 3D globe visualization of historical conflicts. The 
 
 2. In a separate terminal, start a static file server:
    ```bash
-   npx http-server -p 8081
+   npx http-server -p 8081/war-globe-visualizations/
    ```
    This will serve the project files on port 8081.
 
