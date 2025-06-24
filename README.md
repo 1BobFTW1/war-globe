@@ -22,11 +22,7 @@ War Globe is an interactive 3D globe visualization of historical conflicts. The 
 
 ### Installation
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/yourusername/war-globe.git
-   cd war-globe
-   ```
+1. Clone the repository
 
 2. Install dependencies:
    ```bash
