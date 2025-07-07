@@ -2,28 +2,3 @@
 /* Most common styles are now in shared/css/common.css */
 
 /* Add any specific styles for the arc-connections visualization here */
-
-.slider-container {
-  position: absolute;
-  bottom: 20px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 50%;
-  max-width: 800px;
-  background: rgba(0, 0, 0, 0.5);
-  padding: 10px 20px;
-  border-radius: 10px;
-  box-shadow: 0 0 15px rgba(0,0,0,0.5);
-  z-index: 100;
-}
-
-#year-slider {
-  margin-top: 5px;
-}
-
-#year-range-label {
-  text-align: center;
-  margin-top: 5px;
-  font-size: 0.9em;
-  color: #ccc;
-}

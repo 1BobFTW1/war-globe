@@ -6,10 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="../shared/css/common.css">
   <link rel="stylesheet" href="css/style.css">
-  <script src="https://cdn.jsdelivr.net/npm/globe.gl"></script>
-  <script src="https://d3js.org/d3.v7.min.js"></script>
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/noUiSlider/15.7.1/nouislider.min.css" rel="stylesheet">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/noUiSlider/15.7.1/nouislider.min.js"></script>
+  <link rel="stylesheet" href="../shared/css/year-slider.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/noUiSlider/15.7.1/nouislider.min.css">
   <style>
     /* Override styles when inside iframe */
     body {
@@ -17,7 +15,6 @@
       padding: 0;
       overflow: hidden;
     }
-    
     .info-panel {
       bottom: 10px;
       left: 10px;
@@ -25,7 +22,6 @@
     }
   </style>
 </head>
-
 <body>
   <div id="globeViz" class="globe-container"></div>
   <div class="info-panel">
@@ -46,20 +42,11 @@
     </div>
   </div>
 
-  <script>
-    // Dynamically load scripts with a cache-busting timestamp
-    (function() {
-      const scripts = [
-        '../shared/js/globe-utils.js',
-        'js/main.js'
-      ];
-      const timestamp = new Date().getTime();
-      scripts.forEach(function(src) {
-        const script = document.createElement('script');
-        script.src = src + '?v=' + timestamp;
-        document.body.appendChild(script);
-      });
-    })();
-  </script>
+  <script src="https://cdn.jsdelivr.net/npm/globe.gl"></script>
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/noUiSlider/15.7.1/nouislider.min.js"></script>
+  <script src="../shared/js/globe-utils.js"></script>
+  <script src="../shared/js/year-slider.js"></script>
+  <script src="js/main.js"></script>
 </body>
 </html>

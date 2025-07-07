@@ -154,33 +154,7 @@ Promise.all([
   const controls = globe.controls();
   controls.autoRotate = false;
   
-  // Determine year range from data
-  const years = allArcsData.map(arc => arc.startYear).filter(y => y !== undefined && y !== null);
-  const minYear = Math.min(...years);
-  const maxYear = Math.max(...years);
-
-  // Setup slider
-  const yearSlider = document.getElementById('year-slider');
-  const yearRangeLabel = document.getElementById('year-range-label');
-
-  noUiSlider.create(yearSlider, {
-    start: [minYear, maxYear],
-    connect: true,
-    step: 1,
-    range: {
-      'min': minYear,
-      'max': maxYear
-    },
-    format: {
-      to: value => Math.round(value),
-      from: value => Number(value)
-    }
-  });
-
-  function updateArcs() {
-    const [startYear, endYear] = yearSlider.noUiSlider.get();
-    yearRangeLabel.innerHTML = `${startYear} - ${endYear}`;
-
+  function updateArcs(startYear, endYear) {
     const filteredArcs = allArcsData.filter(arc =>
       arc.startYear >= startYear && arc.startYear <= endYear
     );
@@ -188,11 +162,23 @@ Promise.all([
     // Set data with initial dash length 0, then transition to 0.9 for the animation
     globe.arcsData(filteredArcs).arcDashLength(0);
     setTimeout(() => {
-        globe.arcDashLength(0.9);
+      globe.arcDashLength(0.9);
     }, 10);
   }
 
-  yearSlider.noUiSlider.on('update', updateArcs);
+  // Initialize the slider component
+  const slider = createYearSlider({
+    container: '#year-slider',
+    label: '#year-range-label',
+    data: allArcsData,
+    onUpdate: (startYear, endYear) => {
+      updateArcs(startYear, endYear);
+    }
+  });
+
+  // Initial update
+  const [startYear, endYear] = slider.get();
+  updateArcs(startYear, endYear);
 
   // Configure arc visualization
   globe
