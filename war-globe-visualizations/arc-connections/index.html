@@ -8,6 +8,8 @@
   <link rel="stylesheet" href="css/style.css">
   <script src="https://cdn.jsdelivr.net/npm/globe.gl"></script>
   <script src="https://d3js.org/d3.v7.min.js"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/noUiSlider/15.7.1/nouislider.min.css" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/noUiSlider/15.7.1/nouislider.min.js"></script>
   <style>
     /* Override styles when inside iframe */
     body {
@@ -30,6 +32,11 @@
     <h2>Global Conflict Visualization</h2>
     <p>This visualization shows historical conflicts as arcs from the initiator country (red) to the target country (green).</p>
     <p>Hover over arcs to see conflict details.</p>
+  </div>
+  <div class="slider-container">
+    <label for="year-slider">Filter by Year:</label>
+    <div id="year-slider"></div>
+    <div id="year-range-label"></div>
   </div>
   <div class="legend">
     <h3>Legend</h3>
