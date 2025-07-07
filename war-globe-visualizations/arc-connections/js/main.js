@@ -3,7 +3,7 @@
 // Load country data for coordinates and conflict data
 Promise.all([
   d3.json('../shared/data/ne_110m_admin_0_countries.geojson'),
-  d3.json('../shared/data/MasterList_v9.json')
+  d3.json('../shared/data/New-MasterList.json')
 ]).then(([countriesData, conflictData]) => {
   // Extract country coordinates using the shared utility function
   const countryCoordinates = extractCountryCoordinates(countriesData);
@@ -23,26 +23,27 @@ Promise.all([
   // Process each conflict record
   conflictData.forEach(conflict => {
     // Only process if we have both actor and target countries
-    if (conflict.ActorCountry && conflict.TargetCountries) {
-      const actorCountry = normalizeCountryName(conflict.ActorCountry);
+    if (conflict['StateA Name'] && conflict['StateB Name']) {
+      // Based on the codebook, warolea=1 means StateA is the initiator
+      // warolea=3 means StateA is the target
+      const isStateAInitiator = conflict.warolea === 1;
       
-      // Target countries might be a comma-separated list
-      const targetCountries = conflict.TargetCountries.split(',').map(c => normalizeCountryName(c));
+      // Determine actor (initiator) and target countries
+      const actorCountry = normalizeCountryName(isStateAInitiator ? conflict['StateA Name'] : conflict['StateB Name']);
+      const targetCountry = normalizeCountryName(isStateAInitiator ? conflict['StateB Name'] : conflict['StateA Name']);
+      
+      // For compatibility with existing code, create an array with the single target
+      const targetCountries = [targetCountry];
       
       // Check if this is an aggressor (initiator) country
-      const isAggressor = 
-        conflict.RoleInConflict === 'Aggressor' || 
-        conflict.RoleInConflict === 'Side A' || 
-        conflict.RoleType === 'Initiator' || 
-        conflict.IsInitiator === 'Yes' || 
-        (conflict.InitiatorCountries && conflict.InitiatorCountries.includes(actorCountry));
+      const isAggressor = isStateAInitiator;
       
       // Check if this is a major world war
-      const isWorldWar = conflict.ConflictName && 
-        (conflict.ConflictName.includes('World War') || 
-         conflict.ConflictName.includes('WW1') || 
-         conflict.ConflictName.includes('WW2') || 
-         conflict.ConflictName.includes('WWII'));
+      const isWorldWar = conflict.WarName && 
+        (conflict.WarName.includes('World War') || 
+         conflict.WarName.includes('WW1') || 
+         conflict.WarName.includes('WW2') || 
+         conflict.WarName.includes('WWII'));
       
       // Show arcs from aggressor countries to their targets
       if (isAggressor || isWorldWar) {
@@ -61,17 +62,14 @@ Promise.all([
             const startCoord = countryCoordinates[actorCountry];
             const endCoord = countryCoordinates[targetCountry];
             
-            // Calculate conflict intensity using DeathsCausedOrSuffered field
+            // Calculate conflict intensity using battle deaths fields
             let deaths = 1000; // Default value
-            if (conflict.DeathsCausedOrSuffered) {
-              // Handle both numeric and string formats
-              if (typeof conflict.DeathsCausedOrSuffered === 'number') {
-                deaths = conflict.DeathsCausedOrSuffered;
-              } else {
-                // Try to parse as number, removing any non-numeric characters
-                const parsed = parseInt(conflict.DeathsCausedOrSuffered.toString().replace(/[^0-9]/g, ''));
-                if (!isNaN(parsed)) deaths = parsed;
-              }
+            if (conflict.batdths) {
+              // Use total battle deaths if available
+              deaths = conflict.batdths;
+            } else if (conflict.batdtha && conflict.batdthb) {
+              // Otherwise sum the deaths from both sides
+              deaths = conflict.batdtha + conflict.batdthb;
             }
             
             // Calculate intensity with reduced scale for thinner arcs
@@ -79,11 +77,11 @@ Promise.all([
             
             // Determine color based on conflict characteristics
             let color;
-            const isWorldWar = conflict.ConflictName && 
-              (conflict.ConflictName.includes('World War') || 
-               conflict.ConflictName.includes('WW1') || 
-               conflict.ConflictName.includes('WW2') || 
-               conflict.ConflictName.includes('WWII'));
+            const isWorldWar = conflict.WarName && 
+              (conflict.WarName.includes('World War') || 
+               conflict.WarName.includes('WW1') || 
+               conflict.WarName.includes('WW2') || 
+               conflict.WarName.includes('WWII'));
             
             if (isWorldWar) {
               color = wwColor; // Purple for world wars
@@ -102,14 +100,14 @@ Promise.all([
               color: color,
               intensity: intensity,
               // Store conflict information for labels
-              conflictName: conflict.ConflictName || 'Unnamed Conflict',
+              conflictName: conflict.WarName || 'Unnamed Conflict',
               actorCountry: actorCountry,
               targetCountry: targetCountry,
               deaths: deaths,
-              years: conflict.StartYear && conflict.EndYear ? 
-                `${conflict.StartYear}-${conflict.EndYear}` : 
-                conflict.Years || 'Unknown',
-              label: `${actorCountry} → ${targetCountry} (${conflict.ConflictName || 'Conflict'})`
+              years: conflict.warstrtyr && conflict.warendyr ? 
+                `${conflict.warstrtyr}-${conflict.warendyr}` : 
+                'Unknown',
+              label: `${actorCountry} → ${targetCountry} (${conflict.WarName || 'Conflict'})`
             });
           }
         });
@@ -117,8 +115,14 @@ Promise.all([
     }
   });
   
-  // Create the globe visualization using the shared utility function
-  const globe = initGlobe('globeViz');
+  // Create the globe visualization with dark skin - EXACTLY like aggressor_map
+  const globe = new Globe(document.getElementById('globeViz'))
+    .globeImageUrl('https://cdn.jsdelivr.net/npm/three-globe/example/img/earth-dark.jpg')
+    .backgroundImageUrl('https://cdn.jsdelivr.net/npm/three-globe/example/img/night-sky.png');
+    
+  // Disable automatic rotation for this visualization
+  const controls = globe.controls();
+  controls.autoRotate = false;
   
   // Configure arc visualization
   globe
