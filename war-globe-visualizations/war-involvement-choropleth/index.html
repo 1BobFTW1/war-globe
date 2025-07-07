@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>War Globe - Kriegsbeteiligung nach Ländern</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="../shared/css/common.css">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/globe.gl"></script>
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+</head>
+
+<body>
+  <div id="globeViz" class="globe-container"></div>
+  
+  <div class="control-panel">
+    <div class="tabs">
+      <button id="initiatorTab" class="tab active">Als Initiator</button>
+      <button id="targetTab" class="tab">Als Target</button>
+    </div>
+  </div>
+  
+  <div class="info-panel">
+    <h2>Kriegsbeteiligung nach Ländern</h2>
+    <p>Diese Visualisierung zeigt, wie oft jedes Land an Kriegen beteiligt war.</p>
+    <p>Verwenden Sie die Tabs, um zwischen Ländern als Kriegsinitiator oder als Ziel (Target) zu wechseln.</p>
+    <p>Je intensiver die rote Färbung, desto häufiger war das Land beteiligt.</p>
+  </div>
+  
+  <div class="legend">
+    <h3>Legende</h3>
+    <div class="legend-gradient">
+      <div class="gradient"></div>
+      <div class="labels">
+        <span>0</span>
+        <span id="maxValue">N/A</span>
+      </div>
+    </div>
+    <div class="legend-title" id="legendTitle">Anzahl der Beteiligungen</div>
+  </div>
+
+  <script src="../shared/js/globe-utils.js"></script>
+  <script src="js/data-processor.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

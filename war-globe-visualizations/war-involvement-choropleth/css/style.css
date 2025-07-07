@@ -1,0 +1,61 @@
+/* Styles für die Kriegsbeteiligung Choropleth-Visualisierung */
+
+.control-panel {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+  background-color: rgba(0, 0, 0, 0.7);
+  border-radius: 5px;
+  padding: 5px;
+}
+
+.tabs {
+  display: flex;
+}
+
+.tab {
+  background-color: rgba(50, 50, 50, 0.7);
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  margin: 0 3px;
+  cursor: pointer;
+  border-radius: 3px;
+  transition: background-color 0.3s;
+}
+
+.tab:hover {
+  background-color: rgba(70, 70, 70, 0.9);
+}
+
+.tab.active {
+  background-color: rgba(220, 53, 69, 0.8);
+  font-weight: bold;
+}
+
+.legend-gradient {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+}
+
+.gradient {
+  height: 20px;
+  width: 100%;
+  background: linear-gradient(to right, yellow, orange, red);
+  border-radius: 3px;
+}
+
+.labels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+}
+
+.legend-title {
+  text-align: center;
+  margin-top: 5px;
+  font-style: italic;
+}

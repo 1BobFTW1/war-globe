@@ -1,51 +1,42 @@
-window.onload = () => {
-  // Set up the visualization buttons
-  const buttons = document.querySelectorAll(".multi-button button");
-  
-  // Add click handlers to buttons
-  buttons.forEach((button) => {
-    button.addEventListener("click", () => {
-      const vizName = button.getAttribute("data-viz");
+window.addEventListener('DOMContentLoaded', () => {
+  const buttons = document.querySelectorAll('.multi-button button');
+  const container = document.getElementById('visualization-frame');
+
+  // Funktion zum Laden der Visualisierung als iframe
+  function loadVisualization(vizName) {
+    container.innerHTML = '';
+    const iframe = document.createElement('iframe');
+    iframe.src = `${vizName}/index.html`;
+    iframe.style.width = '100%';
+    iframe.style.height = '100%';
+    iframe.style.border = 'none';
+    iframe.allow = 'fullscreen';
+    container.appendChild(iframe);
+    updateActiveButton(vizName);
+    window.currentVisualization = vizName;
+  }
+
+  // Funktion für aktiven Button
+  function updateActiveButton(vizName) {
+    buttons.forEach(button => {
+      if (button.getAttribute('data-viz') === vizName) {
+        button.classList.add('active');
+      } else {
+        button.classList.remove('active');
+      }
+    });
+  }
+
+  // Button-Handler
+  buttons.forEach(button => {
+    button.addEventListener('click', () => {
+      const vizName = button.getAttribute('data-viz');
       if (vizName) {
         loadVisualization(vizName);
       }
     });
   });
-  
-  // Load default visualization
+
+  // Standardvisualisierung laden
   loadVisualization('arc-connections');
-  
-  // Highlight the active button
-  updateActiveButton('arc-connections');
-}
-
-// Function to load a visualization
-function loadVisualization(vizName) {
-  // Clear any existing iframe
-  const container = document.getElementById('visualization-frame');
-  container.innerHTML = '';
-  
-  // Create iframe to load the visualization
-  const iframe = document.createElement('iframe');
-  iframe.src = `${vizName}/index.html`;
-  iframe.allow = "fullscreen";
-  container.appendChild(iframe);
-  
-  // Store current visualization
-  currentVisualization = vizName;
-  
-  // Update active button
-  updateActiveButton(vizName);
-}
-
-// Function to update active button styling
-function updateActiveButton(vizName) {
-  const buttons = document.querySelectorAll(".multi-button button");
-  buttons.forEach(button => {
-    if (button.getAttribute("data-viz") === vizName) {
-      button.classList.add("active");
-    } else {
-      button.classList.remove("active");
-    }
-  });
-}
+});
