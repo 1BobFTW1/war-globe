@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>War Globe - Aggressor Map</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="../shared/css/common.css">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/globe.gl"></script>
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+</head>
+
+<body>
+  <div id="globeViz" class="globe-container"></div>
+  
+  <div class="info-panel">
+    <h2>Aggressor Map</h2>
+    <p>This visualization shows countries that have caused the most deaths in conflicts throughout history.</p>
+    <p>The height of each country represents the number of deaths caused. Hover over a country to see the exact number.</p>
+  </div>
+  
+  <div class="legend">
+    <h3>Legend</h3>
+    <div class="legend-item">
+      <div class="color-box" style="background-color: rgba(200,0,0,0.3);"></div>
+      <span>Low Deaths</span>
+    </div>
+    <div class="legend-item">
+      <div class="color-box" style="background-color: rgba(200,0,0,0.6);"></div>
+      <span>Medium Deaths</span>
+    </div>
+    <div class="legend-item">
+      <div class="color-box" style="background-color: rgba(200,0,0,0.9);"></div>
+      <span>High Deaths</span>
+    </div>
+  </div>
+
+  <script src="../shared/js/globe-utils.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
