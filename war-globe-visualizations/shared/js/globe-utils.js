@@ -18,29 +18,72 @@ function initGlobe(containerId) {
 
 // Country name normalization map
 const countryNameMap = {
+  // Modern / Common Aliases
   'USA': 'United States of America',
   'US': 'United States of America',
   'United States': 'United States of America',
   'UK': 'United Kingdom',
   'Great Britain': 'United Kingdom',
   'Russia': 'Russian Federation',
-  'USSR': 'Russian Federation',
-  'Soviet Union': 'Russian Federation',
-  'Germany': 'Germany',
-  'Nazi Germany': 'Germany',
-  'Third Reich': 'Germany',
-  'Japan': 'Japan',
-  'Empire of Japan': 'Japan',
-  'China': 'China',
-  'PRC': 'China',
-  'People\'s Republic of China': 'China',
-  'Republic of China': 'China',
   'Korea': 'Korea, Republic of',
   'North Korea': 'Korea, Democratic People\'s Republic of',
   'South Korea': 'Korea, Republic of',
   'Vietnam': 'Viet Nam',
   'North Vietnam': 'Viet Nam',
-  'South Vietnam': 'Viet Nam'
+  'South Vietnam': 'Viet Nam',
+
+  // Historical German States
+  'Germany': 'Germany',
+  'Prussia': 'Germany',
+  'Nazi Germany': 'Germany',
+  'Third Reich': 'Germany',
+  'German Democratic Republic': 'Germany',
+  'East Germany': 'Germany',
+  'Federal Republic of Germany': 'Germany',
+  'West Germany': 'Germany',
+  'Bavaria': 'Germany',
+  'Saxony': 'Germany',
+  'Hanover': 'Germany',
+  'Wuerttemburg': 'Germany',
+  'Baden': 'Germany',
+  'Hesse Electoral': 'Germany',
+  'Hesse Grand Ducal': 'Germany',
+  'Mecklenburg Schwerin': 'Germany',
+
+  // Historical Italian States
+  'Sardinia-Piedmont': 'Italy',
+  'Papal States': 'Italy',
+  'Two Sicilies': 'Italy',
+  'Tuscany': 'Italy',
+  'Modena': 'Italy',
+
+  // Historical Russian Entities
+  'USSR': 'Russian Federation',
+  'Soviet Union': 'Russian Federation',
+  'Russian Empire': 'Russian Federation',
+
+  // Austro-Hungarian Empire
+  'Austria-Hungary': 'Austria',
+
+  // Ottoman Empire
+  'Ottoman Empire': 'Turkey',
+
+  // Former Yugoslavia & Czechoslovakia
+  'Yugoslavia': 'Serbia',
+  'Czechoslovakia': 'Czechia',
+
+  // Other Historical/Alternative Names
+  'Persia': 'Iran',
+  'Siam': 'Thailand',
+  'Ceylon': 'Sri Lanka',
+  'Burma': 'Myanmar',
+  'Zaire': 'Congo, The Democratic Republic of the',
+  'Yemen Arab Republic': 'Yemen',
+  'Empire of Japan': 'Japan',
+  'China': 'China',
+  'PRC': 'China',
+  'People\'s Republic of China': 'China',
+  'Republic of China': 'China' // Note: This could be ambiguous (PRC vs Taiwan)
 };
 
 // Function to normalize country names

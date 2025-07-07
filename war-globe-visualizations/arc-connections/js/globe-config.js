@@ -5,7 +5,7 @@
 // Override the initGlobe function specifically for arc-connections
 function initGlobe(containerId) {
   const globe = new Globe(document.getElementById(containerId))
-    .globeImageUrl('https://cdn.jsdelivr.net/npm/three-globe/example/img/earth-blue-marble.jpg')
+    .globeImageUrl('https://cdn.jsdelivr.net/npm/three-globe/example/img/earth-dark.jpg')
     .backgroundImageUrl('https://cdn.jsdelivr.net/npm/three-globe/example/img/night-sky.png');
   
   // Disable automatic rotation for this visualization
