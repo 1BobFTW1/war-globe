@@ -1,0 +1,35 @@
+/* War Death Count visualization specific styles */
+/* Most common styles are in shared/css/common.css */
+
+.legend-item {
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+}
+
+.color-box {
+  height: 20px;
+  width: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  margin-right: 10px;
+}
+
+.info-panel h2 {
+  color: #ff5555; /* Match the red theme of the aggressor map */
+  margin-bottom: 15px;
+}
+
+/* Tooltip styling to match Aggressor Map */
+.scene-tooltip {
+  background-color: rgba(0, 0, 0, 0.8) !important;
+  border: 1px solid #ff5555 !important;
+  color: #fff !important;
+  padding: 10px !important;
+  border-radius: 4px !important;
+}
+
+.tooltip-content hr {
+  border-color: #ff5555;
+  margin-top: 5px;
+  margin-bottom: 5px;
+}
