@@ -10,7 +10,7 @@ Promise.all([
   // Override default globe settings to match Aggressor Map style
   globe
     .globeImageUrl('https://cdn.jsdelivr.net/npm/three-globe/example/img/earth-dark.jpg')
-    .pointOfView({ altitude: 6 }, 5000);
+    .pointOfView({ altitude: 3 }, 0); // Start with a closer view
   
   // --- 1. Corrected Data Processing ---
   const countryStats = {};
@@ -18,13 +18,14 @@ Promise.all([
   let totalProcessedRows = 0;
   let skippedRows = 0;
   let totalDeathsTracked = 0;
+  let animationHasRun = false; // Track if the initial animation has run
 
   // Default: no year filter (all years)
   let filterStartYear = null; // Set this to a number to filter by start year
   let filterEndYear = null;   // Set this to a number to filter by end year
 
   // Process data and prepare for visualization
-  function processData() {
+  function processData(resetAnimation = false) {
     // Clear previous data
     Object.keys(countryStats).forEach(key => delete countryStats[key]);
     processedEntries.clear();
@@ -95,7 +96,7 @@ Promise.all([
       console.log(`${country}: ${data.totalDeaths.toLocaleString()} deaths across ${data.wars.size} wars`);
     });
 
-    updateVisualization();
+    updateVisualization(resetAnimation);
   }
 
   // Function to update stats for a country
@@ -126,7 +127,7 @@ Promise.all([
   }
 
   // Function to update the visualization based on current data
-  function updateVisualization() {
+  function updateVisualization(resetAnimation = false) {
     // --- 2. Map Data to GeoJSON Features ---
     countriesData.features.forEach(feature => {
       const countryName = feature.properties.ADMIN;
@@ -152,6 +153,7 @@ Promise.all([
     // --- 3. Visualization Setup (Aggressor Map Style) ---
     const maxDeaths = Math.max(...Object.values(countryStats).map(d => d.totalDeaths));
 
+    // Update polygon data and colors
     globe
       .polygonsData(countriesData.features)
       .polygonCapColor(feat => {
@@ -177,19 +179,38 @@ Promise.all([
           `;
         }
         return `<div class="tooltip-content"><strong>${countryName}</strong><br/>No recorded battle deaths.</div>`;
-      })
-      .polygonsTransitionDuration(0) // Set initial transition duration to 0 for immediate flat state
-      .polygonAltitude(0.01); // Start with all countries flat
-      
-    // Animate countries rising after a delay
-    setTimeout(() => {
+      });
+    
+    // Handle animation based on state
+    if (resetAnimation || !animationHasRun) {
+      // Initial animation or reset requested
       globe
-        .polygonsTransitionDuration(4000) // Slow transition over 4 seconds
+        .polygonsTransitionDuration(0) // Set initial transition duration to 0 for immediate flat state
+        .polygonAltitude(0.01); // Start with all countries flat
+      
+      // Animate countries rising after a delay
+      setTimeout(() => {
+        // Zoom out while countries rise
+        globe.pointOfView({ altitude: 6 }, 4000); // End with the original zoom level (altitude: 6)
+        
+        globe
+          .polygonsTransitionDuration(4000) // Slow transition over 4 seconds
+          .polygonAltitude(feat => {
+            const d = feat.properties.warData;
+            return d && d.totalDeaths > 0 ? Math.max(0.01, Math.sqrt(d.totalDeaths) * 8e-4) : 0.01;
+          });
+          
+        animationHasRun = true;
+      }, 3000); // Wait 3 seconds before starting the animation
+    } else {
+      // For slider updates, maintain heights but transition smoothly to new data
+      globe
+        .polygonsTransitionDuration(1000) // Smooth transition for updates
         .polygonAltitude(feat => {
           const d = feat.properties.warData;
           return d && d.totalDeaths > 0 ? Math.max(0.01, Math.sqrt(d.totalDeaths) * 8e-4) : 0.01;
         });
-    }, 3000); // Wait 3 seconds before starting the animation
+    }
 
     // --- 4. Legend Setup ---
     const legend = d3.select('.legend');
@@ -235,12 +256,17 @@ Promise.all([
     onUpdate: (startYear, endYear) => {
       filterStartYear = parseInt(startYear);
       filterEndYear = parseInt(endYear);
-      processData();
+      processData(false); // Update without resetting animation
+    },
+    onReset: () => {
+      filterStartYear = null;
+      filterEndYear = null;
+      processData(true); // Reset with animation
     }
   });
 
-  // Initial data processing
-  processData();
+  // Initial data processing with animation
+  processData(true);
 
   // Set up auto-rotation
   globe.controls().autoRotate = true;
