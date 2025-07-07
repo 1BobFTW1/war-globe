@@ -3,13 +3,13 @@
 // Load country data for coordinates and conflict data
 Promise.all([
   d3.json('../shared/data/ne_110m_admin_0_countries.geojson'),
-  d3.json('../shared/data/New-MasterList.json')
+  d3.csv('../shared/data/MasterList.csv') // Switched to CSV
 ]).then(([countriesData, conflictData]) => {
   // Extract country coordinates using the shared utility function
   const countryCoordinates = extractCountryCoordinates(countriesData);
   
-  // Process conflict data to create arcs
-  const arcsData = [];
+  // Store all processed arcs here
+  const allArcsData = [];
   const processedConflicts = new Set(); // To avoid duplicates
   let hoveredArc = null; // To store the currently hovered arc
 
@@ -23,8 +23,15 @@ Promise.all([
 
   // Process each conflict record
   conflictData.forEach((conflict, index) => {
+    // d3.csv loads all columns as strings, so we need to convert numbers
+    Object.keys(conflict).forEach(key => {
+      if (!isNaN(conflict[key]) && conflict[key] !== '') {
+        conflict[key] = +conflict[key];
+      }
+    });
+
     // Only process if we have both countries and role information
-    if (conflict['StateA Name'] && conflict['StateB Name'] && conflict.warolea) {
+    if (conflict.statea_name && conflict.stateb_name && conflict.warolea) {
       // Based on the codebook:
       // warolea=1: StateA is initiator
       // warolea=2: StateA joined on initiator's side
@@ -36,18 +43,18 @@ Promise.all([
       // Only proceed if we have a clear initiator-target relationship
       if (isStateAInitiator || isStateATarget) {
         // Determine initiator and target countries based on warolea
-        const initiatorCountry = normalizeCountryName(isStateAInitiator ? conflict['StateA Name'] : conflict['StateB Name']);
-        const targetCountry = normalizeCountryName(isStateAInitiator ? conflict['StateB Name'] : conflict['StateA Name']);
+        const initiatorCountry = (isStateAInitiator ? conflict.statea_name : conflict.stateb_name).trim();
+        const targetCountry = (isStateAInitiator ? conflict.stateb_name : conflict.statea_name).trim();
         
         // For compatibility with existing code, create an array with the single target
         const targetCountries = [targetCountry];
         
         // Check if this is a major world war
-        const isWorldWar = conflict.WarName && 
-          (conflict.WarName.includes('World War') || 
-           conflict.WarName.includes('WW1') || 
-           conflict.WarName.includes('WW2') || 
-           conflict.WarName.includes('WWII'));
+        const isWorldWar = conflict.war_name && 
+          (conflict.war_name.includes('World War') || 
+           conflict.war_name.includes('WW1') || 
+           conflict.war_name.includes('WW2') || 
+           conflict.war_name.includes('WWII'));
         
         // Show arcs from initiator countries to their targets
         // Always show initiator->target arcs regardless of world war status
@@ -93,20 +100,20 @@ Promise.all([
             // This matches the example in airline-routes/us-international-outbound.html
             
             // Create arc data
-            arcsData.push({
+            allArcsData.push({
               startLat: startCoord.lat,
               startLng: startCoord.lng,
               endLat: endCoord.lat,
               endLng: endCoord.lng,
-              // Store conflict information for labels
-              conflictName: conflict.WarName || 'Unnamed Conflict',
+              startYear: conflict.warstrtyr, // Add start year for filtering
+              conflictName: conflict.war_name || 'Unnamed Conflict',
               initiatorCountry: initiatorCountry,
               targetCountry: targetCountry,
               deaths: deaths,
               years: conflict.warstrtyr && conflict.warendyr ? 
                 `${conflict.warstrtyr}-${conflict.warendyr}` : 
                 'Unknown',
-              label: `${initiatorCountry} → ${targetCountry} (${conflict.WarName || 'Conflict'})`
+              label: `${initiatorCountry} → ${targetCountry} (${conflict.war_name || 'Conflict'})`
             });
           }
         });
@@ -114,7 +121,7 @@ Promise.all([
         skippedConflicts.push({ ...conflict, reason: 'Role is not initiator/target (warolea not 1, 2, 3, or 4)' });
       }
     } else {
-      skippedConflicts.push({ ...conflict, reason: 'Missing StateA Name, StateB Name, or warolea field' });
+      skippedConflicts.push({ ...conflict, reason: 'Missing statea_name, stateb_name, or warolea field' });
     }
   });
 
@@ -127,54 +134,80 @@ Promise.all([
     console.warn('--- Skipped Conflicts Details ---');
     skippedConflicts.forEach(c => {
       console.log(
-        `War: "${c.WarName || 'N/A'}", ` + 
-        `StateA: "${c['StateA Name']}", ` + 
-        `StateB: "${c['StateB Name']}", ` + 
+        `War: "${c.war_name || 'N/A'}", ` + 
+        `StateA: "${c.statea_name}", ` + 
+        `StateB: "${c.stateb_name}", ` + 
         `Reason: ${c.reason}`
       );
     });
     console.warn('--- End of Report ---');
   }
   
-  // Create the globe visualization with dark skin - EXACTLY like aggressor_map
+  // --- Globe and Slider Setup ---
   const globe = new Globe(document.getElementById('globeViz'))
     .globeImageUrl('https://cdn.jsdelivr.net/npm/three-globe/example/img/earth-dark.jpg')
     .backgroundImageUrl('https://cdn.jsdelivr.net/npm/three-globe/example/img/night-sky.png');
 
-  // Set initial camera position to focus on Europe
   globe.pointOfView({ lat: 48.8566, lng: 2.3522, altitude: 2.5 }); // Paris, France (zoomed out)
 
   // Disable automatic rotation for this visualization
   const controls = globe.controls();
   controls.autoRotate = false;
   
-  // Configure arc visualization with green-to-red gradient and consistent thin lines
+  function updateArcs(startYear, endYear) {
+    const filteredArcs = allArcsData.filter(arc =>
+      arc.startYear >= startYear && arc.startYear <= endYear
+    );
+
+    // Set data with initial dash length 0, then transition to 0.9 for the animation
+    globe.arcsData(filteredArcs).arcDashLength(0);
+    setTimeout(() => {
+      globe.arcDashLength(0.9);
+    }, 10);
+  }
+
+  // Initialize the slider component
+  const slider = createYearSlider({
+    container: '#year-slider',
+    label: '#year-range-label',
+    resetButton: '#reset-slider-button',
+    data: allArcsData,
+    onUpdate: (startYear, endYear) => {
+      updateArcs(startYear, endYear);
+    }
+  });
+
+  // Initial update
+  const [startYear, endYear] = slider.get();
+  updateArcs(startYear, endYear);
+
+  // Configure arc visualization
   globe
-    .arcsData(arcsData)
     .onArcHover(arc => {
       hoveredArc = arc;
-      globe.arcColor(globe.arcColor()); // Re-trigger color calculation
+      globe.arcColor(globe.arcColor());
     })
     .arcColor(arc => {
       const isHovered = arc === hoveredArc;
-      // Use default opacity, but fade out non-hovered arcs
-      const opacity = hoveredArc ? (isHovered ? 0.8 : 0.15) : OPACITY;
-      // Initiator is red, target is green
-      return [`rgba(255, 0, 0, ${opacity})`, `rgba(0, 255, 0, ${opacity})`];
+      const opacity = hoveredArc ? (isHovered ? 0.9 : 0.15) : OPACITY;
+      return [`rgba(255, 0, 0, ${opacity})`, `rgba(0, 128, 0, ${opacity})`];
     })
-    .arcDashLength(0.9) // Make the solid part of the dash longer
-    .arcDashGap(0.15) // Reduce the gap between dashes
-    .arcDashInitialGap(() => Math.random()) // Randomize dash start position
-    .arcDashAnimateTime(4000)
-    .arcStroke(ARC_THICKNESS) // Consistent thin line thickness for all arcs
+    .arcDashGap(0.15)
+    .arcDashInitialGap(() => Math.random())
+    .arcDashAnimateTime(4000) // Speed of dashes moving along arc
+    .arcStroke(ARC_THICKNESS)
     .arcLabel(d => `${d.conflictName}<br>${d.initiatorCountry} → ${d.targetCountry}<br>Deaths: ${d.deaths.toLocaleString()}<br>Years: ${d.years}`)
     .arcAltitude(d => calculateArcAltitude(d.startLat, d.startLng, d.endLat, d.endLng))
-    .arcAltitudeAutoScale(0.6); // Increased scale for better arc height adjustment
-  
-  // Add countries polygons with low altitude for reference
+    .arcAltitudeAutoScale(0.6)
+    .transitionDuration(1000); // 1s for drawing and hover animations
+
+  // Add countries polygons
   globe.polygonsData(countriesData.features)
     .polygonCapColor(() => 'rgba(200, 200, 200, 0.1)')
     .polygonSideColor(() => 'rgba(150, 150, 150, 0.1)')
     .polygonStrokeColor(() => 'rgba(255, 255, 255, 0.3)')
     .polygonAltitude(0.01);
+
+  // Initial update
+  updateArcs();
 });

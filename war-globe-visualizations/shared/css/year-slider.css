@@ -1,0 +1,85 @@
+.slider-container {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 50%;
+  max-width: 800px;
+  padding: 8px 10px;
+  border-radius: 50px;
+  background: transparent;
+  border: .5px solid hsla(228,16%,63%,0.4);
+  box-shadow: 0 0 10px hsla(228,16%,63%,0.2), 4px 4px 10px hsla(228,16%,63%,0.2);
+  z-index: 1000;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Raleway', sans-serif;
+}
+
+.slider-container label {
+  display: none; /* Hide label for now */
+}
+
+#year-slider {
+  flex-grow: 1;
+  margin: 0 15px;
+}
+
+/* Base slider track */
+#year-slider.noUi-target {
+  background: hsla(228,16%,40%,0.5);
+  border-radius: 50px;
+  border: none;
+  box-shadow: none;
+  height: 10px;
+}
+
+/* Selected range bar */
+#year-slider .noUi-connect {
+  background: hsla(228,16%,25%,1);
+  border-radius: 50px;
+}
+
+/* Slider handles */
+#year-slider .noUi-handle {
+  border-radius: 50px; /* Pill shape */
+  border: 1px solid hsla(228,16%,40%,1);
+  background: #fff;
+  box-shadow: none;
+  height: 30px;
+  width: 15px;
+  top: -10px;
+  cursor: pointer;
+}
+
+/* Remove the grip lines on handles */
+#year-slider .noUi-handle::before,
+#year-slider .noUi-handle::after {
+  display: none;
+}
+
+#year-range-label {
+  font-size: 1em;
+  font-weight: bold;
+  margin: 0 15px;
+}
+
+.reset-button {
+  background: hsla(228,16%,25%,1);
+  border: 1px solid hsla(228,16%,40%,1);
+  color: #fff;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 18px;
+  line-height: 28px;
+  text-align: center;
+  margin-left: 15px;
+}
+
+.reset-button:hover {
+  background: hsla(228,16%,35%,1);
+}

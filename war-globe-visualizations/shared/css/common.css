@@ -1,7 +1,9 @@
+@import url('https://fonts.googleapis.com/css?family=Raleway:400,500,700&display=swap');
+
 /* Common CSS styles for all war-globe visualizations */
 body {
   margin: 0;
-  font-family: Arial, sans-serif;
+  font-family: 'Raleway', sans-serif;
   overflow: hidden;
   background-color: #000;
 }
