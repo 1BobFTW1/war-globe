@@ -170,6 +170,7 @@ Promise.all([
   const slider = createYearSlider({
     container: '#year-slider',
     label: '#year-range-label',
+    resetButton: '#reset-slider-button',
     data: allArcsData,
     onUpdate: (startYear, endYear) => {
       updateArcs(startYear, endYear);

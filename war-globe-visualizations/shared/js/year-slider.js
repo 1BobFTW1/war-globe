@@ -1,5 +1,5 @@
 function createYearSlider(options) {
-  const { container, label, data, onUpdate } = options;
+  const { container, label, resetButton, data, onUpdate } = options;
 
   const years = data.map(d => d.startYear).filter(y => y !== undefined && y !== null);
   const minYear = Math.min(...years);
@@ -34,6 +34,13 @@ function createYearSlider(options) {
       onUpdate(startYear, endYear);
     }
   });
+
+  const resetBtn = document.querySelector(resetButton);
+  if (resetBtn) {
+    resetBtn.addEventListener('click', () => {
+      slider.noUiSlider.set([minYear, maxYear]);
+    });
+  }
 
   return slider.noUiSlider;
 }
