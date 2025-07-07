@@ -22,11 +22,7 @@ War Globe is an interactive 3D globe visualization of historical conflicts. The 
 
 ### Installation
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/yourusername/war-globe.git
-   cd war-globe
-   ```
+1. Clone the repository
 
 2. Install dependencies:
    ```bash
@@ -53,30 +49,6 @@ War Globe is an interactive 3D globe visualization of historical conflicts. The 
    ```
 
 4. Use the buttons at the top of the page to switch between different visualizations.
-
-## Project Structure
-
-The project is organized in a modular way to support multiple visualizations:
-
-```
-war-globe/
-├── package.json            # Project dependencies and scripts
-├── war-globe-visualizations/  # Main visualizations directory
-│   ├── index.html          # Entry point with visualization selector
-│   ├── arc-connections/    # Arc connections visualization
-│   │   ├── index.html      # Visualization HTML
-│   │   ├── css/           # Visualization-specific styles
-│   │   └── js/            # Visualization-specific scripts
-│   ├── death-choropleth/  # Death count choropleth visualization
-│   │   ├── index.html      # Visualization HTML
-│   │   ├── css/           # Visualization-specific styles
-│   │   └── js/            # Visualization-specific scripts
-│   ├── shared/            # Shared resources
-│   │   ├── css/           # Common CSS styles
-│   │   ├── js/            # Shared JavaScript utilities
-│   │   └── data/          # Shared datasets
-│   └── _template/         # Template for creating new visualizations
-```
 
 ## Available Visualizations
 
@@ -116,14 +88,6 @@ The visualization uses two main datasets located in the `shared/data` directory:
 - [D3.js](https://d3js.org/) - Data loading, processing, and color scales
 - [Three.js](https://threejs.org/) - 3D rendering (used by Globe.GL)
 - [ES6 JavaScript](https://www.ecma-international.org/ecma-262/6.0/) - Modern JavaScript features
-
-## Browser Compatibility
-
-The project works best in modern browsers that support WebGL:
-- Chrome (recommended)
-- Firefox
-- Safari
-- Edge
 
 ## Adding New Visualizations
 
