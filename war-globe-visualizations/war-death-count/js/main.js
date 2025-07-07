@@ -10,7 +10,7 @@ Promise.all([
   // Override default globe settings to match Aggressor Map style
   globe
     .globeImageUrl('https://cdn.jsdelivr.net/npm/three-globe/example/img/earth-dark.jpg')
-    .pointOfView({ altitude: 4 }, 5000);
+    .pointOfView({ altitude: 6 }, 5000);
   
   // --- 1. Corrected Data Processing ---
   const countryStats = {};
@@ -178,10 +178,18 @@ Promise.all([
         }
         return `<div class="tooltip-content"><strong>${countryName}</strong><br/>No recorded battle deaths.</div>`;
       })
-      .polygonAltitude(feat => {
-        const d = feat.properties.warData;
-        return d && d.totalDeaths > 0 ? Math.max(0.01, Math.sqrt(d.totalDeaths) * 8e-4) : 0.01;
-      });
+      .polygonsTransitionDuration(0) // Set initial transition duration to 0 for immediate flat state
+      .polygonAltitude(0.01); // Start with all countries flat
+      
+    // Animate countries rising after a delay
+    setTimeout(() => {
+      globe
+        .polygonsTransitionDuration(4000) // Slow transition over 4 seconds
+        .polygonAltitude(feat => {
+          const d = feat.properties.warData;
+          return d && d.totalDeaths > 0 ? Math.max(0.01, Math.sqrt(d.totalDeaths) * 8e-4) : 0.01;
+        });
+    }, 3000); // Wait 3 seconds before starting the animation
 
     // --- 4. Legend Setup ---
     const legend = d3.select('.legend');
