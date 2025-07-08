@@ -157,21 +157,24 @@ Promise.all([
         let filteredTotal = 0;
         
         if (filterStartYear !== null && filterEndYear !== null) {
-          // Calculate deaths by war for the filtered time period
+          // Track which wars have any presence in the filtered time period
+          const warsInPeriod = new Set();
+          
+          // First pass: identify which wars appear in the filtered period
           for (let year = filterStartYear; year <= filterEndYear; year++) {
             if (countryStats[countryName].yearlyData[year]) {
               const yearData = countryStats[countryName].yearlyData[year];
-              filteredTotal += yearData.total;
-              
-              // Aggregate deaths by war
-              Object.entries(yearData.byWar).forEach(([warName, deaths]) => {
-                if (!filteredWarDeaths[warName]) {
-                  filteredWarDeaths[warName] = 0;
-                }
-                filteredWarDeaths[warName] += deaths;
+              Object.keys(yearData.byWar).forEach(warName => {
+                warsInPeriod.add(warName);
               });
             }
           }
+          
+          // Second pass: for any war that appears in the period, use its FULL death count
+          warsInPeriod.forEach(warName => {
+            filteredWarDeaths[warName] = countryStats[countryName].warDeaths[warName];
+            filteredTotal += countryStats[countryName].warDeaths[warName];
+          });
         } else {
           // No filter, use total war deaths
           filteredTotal = countryStats[countryName].totalDeaths;
