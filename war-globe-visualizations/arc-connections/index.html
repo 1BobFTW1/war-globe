@@ -15,11 +15,7 @@
       padding: 0;
       overflow: hidden;
     }
-    .info-panel {
-      bottom: 10px;
-      left: 10px;
-      top: auto;
-    }
+    /* Info panel positioning is now handled in style.css */
   </style>
 </head>
 <body>
@@ -37,13 +33,12 @@
   </div>
   <div class="legend">
     <h3>Legend</h3>
-    <div class="legend-item">
-      <div class="color-box" style="background: rgba(255, 0, 0, 0.7);"></div>
-      <span>Initiator</span>
-    </div>
-    <div class="legend-item">
-      <div class="color-box" style="background: rgba(150, 150, 150, 0.7);"></div>
-      <span>Target</span>
+    <div class="legend-gradient-container">
+      <div class="gradient-box"></div>
+      <div class="gradient-labels">
+        <span class="label-left">Initiator</span>
+        <span class="label-right">Target</span>
+      </div>
     </div>
   </div>
 

@@ -199,7 +199,15 @@ Promise.all([
     .arcStroke(ARC_THICKNESS)
     .arcLabel(arc => {
       if (!arc) return ''; // Return empty string if not hovering over an arc
-      return `${arc.conflictName}<br>${arc.initiator} → ${arc.target}<br>Total Deaths: ${arc.deaths.toLocaleString()}<br>Years: ${arc.years}`;
+      return `
+        <div class="tooltip-content">
+          <strong>${arc.conflictName}</strong><br/>
+          ${arc.initiator} → ${arc.target}
+          <hr>
+          Total Deaths per War: ${arc.deaths.toLocaleString()}<br/>
+          Years of Conflict: ${arc.years}
+        </div>
+      `;
     })
     .arcAltitude(d => calculateArcAltitude(d.startLat, d.startLng, d.endLat, d.endLng))
     .arcAltitudeAutoScale(0.6);
