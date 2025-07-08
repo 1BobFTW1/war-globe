@@ -240,22 +240,11 @@ Promise.all([
             warDeathsHtml = sortedWars.join('<br>');
           }
           
-          // Show time period in tooltip if filtered
-          let periodText = '';
-          if (filterStartYear !== null && filterEndYear !== null) {
-            periodText = `<div class="tooltip-period">Period: ${filterStartYear}-${filterEndYear}</div>`;
-            
-            // If filtered total is different from overall total, show both
-            if (Math.round(d.filteredTotal) !== d.totalDeaths) {
-              periodText += `<div class="tooltip-filtered-total">Deaths in period: ${Math.round(d.filteredTotal).toLocaleString()}</div>`;
-            }
-          }
-          
+          // Simplified tooltip without period display
           return `
             <div class="tooltip-content">
               <strong>${countryName}</strong><br/>
               Total Deaths: ${d.totalDeaths.toLocaleString()}<br/>
-              ${periodText}
               <hr>
               <strong>Wars:</strong><br/>
               ${warDeathsHtml}
