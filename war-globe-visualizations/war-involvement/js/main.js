@@ -52,6 +52,9 @@ document.addEventListener('DOMContentLoaded', () => {
         
         colorScale.domain([0, maxInvolvement]);
 
+        // Update the legend gradient with the current color scale
+        updateLegendGradient(colorScale);
+
         world.polygonsData(countries)
             .polygonLabel(({ properties: d }) => {
                 const involvement = processedData[d.ADMIN] || 0;
@@ -64,9 +67,8 @@ document.addEventListener('DOMContentLoaded', () => {
             // Use a fixed base altitude for all countries (no lifting on data change)
             .polygonAltitude(0.02)
             .onPolygonHover(hoverD => world
-                // Only change altitude on hover
+                // Only change altitude on hover, keep original color
                 .polygonAltitude(d => d === hoverD ? 0.12 : 0.02)
-                .polygonCapColor(d => d === hoverD ? '#5599ff' : (processedData[d.properties.ADMIN] > 0 ? colorScale(processedData[d.properties.ADMIN]) : 'rgba(100, 100, 100, 0.3)'))
             );
     }
 
@@ -126,6 +128,24 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         return involvementCounts;
+    }
+    
+    // Update legend gradient based on color scale
+    function updateLegendGradient(colorScale) {
+        const legendGradient = document.querySelector('.legend-gradient');
+        
+        // Create gradient from min to max color
+        const gradientSteps = 10;
+        let gradientCSS = 'linear-gradient(to right';
+        
+        for (let i = 0; i <= gradientSteps; i++) {
+            const value = i / gradientSteps;
+            const color = colorScale(colorScale.domain()[1] * value);
+            gradientCSS += `, ${color} ${value * 100}%`;
+        }
+        gradientCSS += ')';
+        
+        legendGradient.style.background = gradientCSS;
     }
 
     function setupControls() {
