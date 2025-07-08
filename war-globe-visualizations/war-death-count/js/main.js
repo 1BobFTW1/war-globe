@@ -201,7 +201,7 @@ Promise.all([
           });
           
         animationHasRun = true;
-      }, 3000); // Wait 3 seconds before starting the animation
+      }, 1000); // Wait 3 seconds before starting the animation
     } else {
       // For slider updates, maintain heights but transition smoothly to new data
       globe
