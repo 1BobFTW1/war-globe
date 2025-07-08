@@ -22,7 +22,7 @@ document.addEventListener('DOMContentLoaded', () => {
         .globeImageUrl('//unpkg.com/three-globe/example/img/earth-dark.jpg')
         .backgroundImageUrl('//unpkg.com/three-globe/example/img/night-sky.png')
         .polygonCapColor(() => 'rgba(200, 200, 200, 0.7)')
-        .polygonSideColor(() => 'rgba(100, 0, 0, 0.15)')
+        .polygonSideColor(() => 'rgba(150, 150, 150, 0.1)')
         .polygonStrokeColor(() => '#111')
         .polygonsTransitionDuration(300);
 
