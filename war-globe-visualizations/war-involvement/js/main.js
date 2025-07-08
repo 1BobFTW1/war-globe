@@ -56,10 +56,8 @@ document.addEventListener('DOMContentLoaded', () => {
         
         // Find the maximum involvement for color scaling
         let maxInvolvement = 0;
-        countries.forEach(country => {
-            const countryName = country.properties.ADMIN;
-            const involvement = processedData[countryName] || 0;
-            if (involvement > maxInvolvement) maxInvolvement = involvement;
+        Object.values(processedData).forEach(data => {
+            if (data.count > maxInvolvement) maxInvolvement = data.count;
         });
         
         colorScale.domain([0, maxInvolvement]);
@@ -69,11 +67,27 @@ document.addEventListener('DOMContentLoaded', () => {
 
         world.polygonsData(countries)
             .polygonLabel(({ properties: d }) => {
-                const involvement = processedData[d.ADMIN] || 0;
-                return `<b>${d.ADMIN}</b><br />War Involvements: ${involvement}`;
+                const countryData = processedData[d.ADMIN];
+                if (!countryData || countryData.count === 0) {
+                    return `<b>${d.ADMIN}</b><br />War Involvements: 0`;
+                }
+
+                const involvementText = `<b>${d.ADMIN}</b><br />War Involvements: ${countryData.count}`;
+                const hr = '<hr style="margin: 4px 0;">';
+                const relatedCountriesList = Array.from(countryData.relatedCountries).join('<br>');
+                
+                let relatedText = '';
+                if (role === 'initiator') {
+                    relatedText = `<b>Attacked:</b><br>${relatedCountriesList}`;
+                } else {
+                    relatedText = `<b>Attacked by:</b><br>${relatedCountriesList}`;
+                }
+
+                return `${involvementText}${hr}${relatedText}`;
             })
             .polygonCapColor(({ properties: d }) => {
-                const involvement = processedData[d.ADMIN] || 0;
+                const countryData = processedData[d.ADMIN];
+                const involvement = countryData ? countryData.count : 0;
                 return involvement > 0 ? colorScale(involvement) : 'rgba(100, 100, 100, 0.3)';
             })
             // Use a fixed base altitude for all countries (no lifting on data change)
@@ -85,11 +99,19 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function processWarData(data, selectedRole, [startYear, endYear]) {
-        const involvementCounts = {};
+        const warStats = {}; // Holds separate stats for initiator and target roles
 
-        if (!data) return involvementCounts;
+        if (!data) return {};
 
-        // Create a map for quick, case-insensitive lookup of GeoJSON country names
+        const ensureCountryData = (countryName) => {
+            if (!warStats[countryName]) {
+                warStats[countryName] = {
+                    initiator: { count: 0, relatedCountries: new Set() },
+                    target: { count: 0, relatedCountries: new Set() }
+                };
+            }
+        };
+
         const geoJsonCountryNames = {};
         if (countries) {
             countries.forEach(c => {
@@ -98,52 +120,67 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
 
-        // Helper to find the canonical GeoJSON name for a country from the CSV
         function getGeoJsonName(csvCountryName) {
             if (!csvCountryName) return null;
-
-            // 1. Try direct match (case-insensitive)
             const directMatch = geoJsonCountryNames[csvCountryName.toLowerCase()];
             if (directMatch) return directMatch;
-
-            // 2. Try the predefined name map
             const mappedName = countryNameMap[csvCountryName];
             if (mappedName) {
                 const mappedMatch = geoJsonCountryNames[mappedName.toLowerCase()];
                 if (mappedMatch) return mappedMatch;
             }
-            
-            // If no match is found, log it for debugging
-            // console.log(`No match found for: ${csvCountryName}`);
             return null;
         }
 
-        // Count involvements
         data.forEach(d => {
             const year = +d.start_year || +d.warstrtyr;
-            if (year >= startYear && year <= endYear) {
-                const roleA = +d.warolea;
-                const roleB = +d.waroleb;
+            if (year < startYear || year > endYear) {
+                return;
+            }
 
-                const isInitiatorA = roleA === 1 || roleA === 2;
-                const isTargetA = roleA === 3 || roleA === 4;
-                const isInitiatorB = roleB === 1 || roleB === 2;
-                const isTargetB = roleB === 3 || roleB === 4;
+            const countryA = getGeoJsonName(d.statea_name);
+            const countryB = getGeoJsonName(d.stateb_name);
 
-                const countryA = getGeoJsonName(d.statea_name);
-                const countryB = getGeoJsonName(d.stateb_name);
+            if (!countryA || !countryB) return;
 
-                if (selectedRole === 'initiator') {
-                    if (isInitiatorA && countryA) involvementCounts[countryA] = (involvementCounts[countryA] || 0) + 1;
-                    if (isInitiatorB && countryB) involvementCounts[countryB] = (involvementCounts[countryB] || 0) + 1;
-                } else { // target
-                    if (isTargetA && countryA) involvementCounts[countryA] = (involvementCounts[countryA] || 0) + 1;
-                    if (isTargetB && countryB) involvementCounts[countryB] = (involvementCounts[countryB] || 0) + 1;
-                }
+            const roleA = +d.warolea;
+            const roleB = +d.waroleb;
+
+            ensureCountryData(countryA);
+            ensureCountryData(countryB);
+
+            // Handle A's role
+            if (roleA === 1 || roleA === 2) { // A is initiator
+                warStats[countryA].initiator.count++;
+                warStats[countryA].initiator.relatedCountries.add(countryB);
+            } else if (roleA === 3 || roleA === 4) { // A is target
+                warStats[countryA].target.count++;
+                warStats[countryA].target.relatedCountries.add(countryB);
+            }
+
+            // Handle B's role
+            if (roleB === 1 || roleB === 2) { // B is initiator
+                warStats[countryB].initiator.count++;
+                warStats[countryB].initiator.relatedCountries.add(countryA);
+            } else if (roleB === 3 || roleB === 4) { // B is target
+                warStats[countryB].target.count++;
+                warStats[countryB].target.relatedCountries.add(countryA);
             }
         });
 
-        return involvementCounts;
+        // Select and return the data for the currently active role
+        const finalInvolvementData = {};
+        Object.keys(warStats).forEach(country => {
+            const roleData = warStats[country][selectedRole];
+            if (roleData && roleData.count > 0) {
+                finalInvolvementData[country] = {
+                    ...roleData,
+                    count: Math.ceil(roleData.count / 2) // Divide by 2 and round up
+                };
+            }
+        });
+
+        return finalInvolvementData;
     }
     
     // Update legend gradient based on color scale
