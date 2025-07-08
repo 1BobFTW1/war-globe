@@ -1,6 +1,4 @@
 document.addEventListener('DOMContentLoaded', () => {
-    const globeContainer = document.getElementById('globeViz');
-
     let countries, allWarData;
     let role = 'initiator'; // 'initiator' or 'target'
     let yearRange = [1816, 2010];
@@ -18,12 +16,13 @@ document.addEventListener('DOMContentLoaded', () => {
         // Add more mappings as needed
     };
 
+    // Initialize globe
     const world = Globe()
-        (globeContainer)
-        .globeImageUrl('//unpkg.com/three-globe/example/img/earth-night.jpg')
+        (document.getElementById('globeViz'))
+        .globeImageUrl('//unpkg.com/three-globe/example/img/earth-dark.jpg')
         .backgroundImageUrl('//unpkg.com/three-globe/example/img/night-sky.png')
         .polygonCapColor(() => 'rgba(200, 200, 200, 0.7)')
-        .polygonSideColor(() => 'rgba(0, 100, 0, 0.15)')
+        .polygonSideColor(() => 'rgba(100, 0, 0, 0.15)')
         .polygonStrokeColor(() => '#111')
         .polygonsTransitionDuration(300);
 
