@@ -153,16 +153,72 @@ Promise.all([
   const controls = globe.controls();
   controls.autoRotate = false;
   
+  // Keep track of current filtered arcs to avoid unnecessary updates
+  let currentFilteredArcs = [];
+  let currentStartYear = 0;
+  let currentEndYear = 0;
+  let updateTimeout = null;
+  
   function updateArcs(startYear, endYear) {
-    const filteredArcs = allArcsData.filter(arc =>
-      arc.startYear >= startYear && arc.startYear <= endYear
-    );
-
-    // Set data with initial dash length 0, then transition to 0.9 for the animation
-    globe.arcsData(filteredArcs).arcDashLength(0);
-    setTimeout(() => {
-      globe.arcDashLength(0.9);
-    }, 10);
+    // Clear any pending update
+    if (updateTimeout) {
+      clearTimeout(updateTimeout);
+    }
+    
+    // Debounce the update to avoid excessive rendering during slider dragging
+    updateTimeout = setTimeout(() => {
+      // Only update if the year range has actually changed
+      if (startYear === currentStartYear && endYear === currentEndYear) {
+        return; // Skip update if years haven't changed
+      }
+      
+      // Update current years
+      currentStartYear = startYear;
+      currentEndYear = endYear;
+      
+      // Filter arcs based on year range
+      const filteredArcs = allArcsData.filter(arc =>
+        arc.startYear >= startYear && arc.startYear <= endYear
+      );
+      
+      // Check if the filtered data is different from current data
+      // Compare array lengths first (quick check)
+      let needsUpdate = filteredArcs.length !== currentFilteredArcs.length;
+      
+      // If lengths are the same, check if the actual data has changed
+      // by comparing the conflict names (which uniquely identify the arcs)
+      if (!needsUpdate && filteredArcs.length > 0) {
+        // Create sets of conflict identifiers for quick comparison
+        const currentConflicts = new Set(
+          currentFilteredArcs.map(arc => `${arc.conflictName}-${arc.initiator}-${arc.target}`)
+        );
+        
+        const newConflicts = new Set(
+          filteredArcs.map(arc => `${arc.conflictName}-${arc.initiator}-${arc.target}`)
+        );
+        
+        // Check if sets have different sizes or different elements
+        needsUpdate = currentConflicts.size !== newConflicts.size || 
+          filteredArcs.some(arc => 
+            !currentConflicts.has(`${arc.conflictName}-${arc.initiator}-${arc.target}`)
+          );
+      }
+      
+      if (needsUpdate) {
+        currentFilteredArcs = filteredArcs;
+        
+        // Only set new data if it's different from current
+        globe.arcsData(filteredArcs);
+        
+        // Only reset animation if we're adding new arcs
+        if (filteredArcs.length > 0) {
+          globe.arcDashLength(0);
+          setTimeout(() => {
+            globe.arcDashLength(0.9);
+          }, 10);
+        }
+      }
+    }, 50); // 50ms debounce delay - adjust as needed for performance
   }
 
   // Initialize the slider component
