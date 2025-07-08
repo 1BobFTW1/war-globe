@@ -231,13 +231,19 @@ Promise.all([
                 // Round to nearest integer for display
                 const roundedDeaths = Math.round(deaths);
                 if (roundedDeaths > 0) {
-                  return `${warName}: ${roundedDeaths.toLocaleString()} deaths`;
+                  return { name: warName, deaths: roundedDeaths.toLocaleString() };
                 }
-                return '';
+                return null;
               })
-              .filter(entry => entry !== ''); // Remove empty entries
+              .filter(entry => entry !== null); // Remove empty entries
             
-            warDeathsHtml = sortedWars.join('<br>');
+            if (sortedWars.length > 0) {
+              warDeathsHtml = '<table class="tooltip-table">';
+              sortedWars.forEach(war => {
+                warDeathsHtml += `<tr><td class="war-name">${war.name}</td><td class="war-deaths">${war.deaths} deaths</td></tr>`;
+              });
+              warDeathsHtml += '</table>';
+            }
           }
           
           // Simplified tooltip without period display

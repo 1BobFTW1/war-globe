@@ -2,3 +2,85 @@
 /* Most common styles are now in shared/css/common.css */
 
 /* Add any specific styles for the arc-connections visualization here */
+
+/* Position the info panel in the top right corner */
+.info-panel {
+  position: absolute;
+  top: 10px;
+  right: auto;
+  bottom: auto;
+  left: 10px;
+  background-color: rgba(0, 0, 0, 0.7);
+  color: white;
+  padding: 15px;
+  border-radius: 5px;
+  max-width: 300px;
+  z-index: 1000;
+}
+
+/* Gradient legend styling */
+.legend-gradient-container {
+  display: flex;
+  flex-direction: column;
+  margin-top: 10px;
+}
+
+.gradient-box {
+  height: 10px;
+  width: 180px;
+  background: linear-gradient(to right, rgba(255, 0, 0, 0.7), rgba(150, 150, 150, 0.7));
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 3px;
+  margin-bottom: 8px;
+}
+
+.gradient-labels {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.label-left {
+  text-align: left;
+}
+
+.label-right {
+  text-align: right;
+}
+
+/* Tooltip styling to match War Death Count visualization */
+.scene-tooltip {
+  background-color: rgba(0, 0, 0, 0.8) !important;
+  border: 1px solid #ff5555 !important;
+  color: #fff !important;
+  padding: 10px !important;
+  border-radius: 4px !important;
+}
+
+.tooltip-content hr {
+  border-color: #ff5555;
+  margin-top: 5px;
+  margin-bottom: 5px;
+}
+
+/* Tooltip table styling for aligned war deaths */
+.tooltip-table {
+  width: 100%;
+  border-spacing: 0;
+  margin-top: 5px;
+}
+
+.tooltip-table td {
+  padding: 2px 0;
+  vertical-align: top;
+}
+
+.tooltip-table .war-name {
+  padding-right: 15px;
+  white-space: nowrap;
+}
+
+.tooltip-table .war-deaths {
+  text-align: right;
+  white-space: nowrap;
+}

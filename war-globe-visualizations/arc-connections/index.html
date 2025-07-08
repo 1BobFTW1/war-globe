@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>War Globe - Conflict Visualization</title>
+  <title>War Globe - Connections</title>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="../shared/css/common.css">
@@ -15,17 +15,13 @@
       padding: 0;
       overflow: hidden;
     }
-    .info-panel {
-      bottom: 10px;
-      left: 10px;
-      top: auto;
-    }
+    /* Info panel positioning is now handled in style.css */
   </style>
 </head>
 <body>
   <div id="globeViz" class="globe-container"></div>
   <div class="info-panel">
-    <h2>Global Conflict Visualization</h2>
+    <h2>Connections</h2>
     <p>This visualization shows historical conflicts as arcs from the initiator country (red) to the target country (gray).</p>
     <p>Hover over arcs to see conflict details.</p>
   </div>
@@ -36,14 +32,14 @@
     <button id="reset-slider-button" class="reset-button">&#8634;</button>
   </div>
   <div class="legend">
-    <h3>Legend</h3>
-    <div class="legend-item">
-      <div class="color-box" style="background: rgba(255, 0, 0, 0.7);"></div>
-      <span>Initiator</span>
-    </div>
-    <div class="legend-item">
-      <div class="color-box" style="background: rgba(150, 150, 150, 0.7);"></div>
-      <span>Target</span>
+    <h3>Conflict Direction</h3>
+    <div class="legend-gradient-container">
+      <div class="gradient-box"></div>
+      <div class="gradient-labels">
+        <span class="label-left">Initiator</span>
+        <span class="label-left"> → </span>
+        <span class="label-right">Target</span>
+      </div>
     </div>
   </div>
 
