@@ -1,0 +1,99 @@
+body {
+  margin: 0;
+  font-family: 'Raleway', sans-serif;
+  background-color: #000;
+  color: #fff;
+  overflow: hidden;
+}
+
+#globeViz {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: -1;
+}
+
+.control-panel {
+  position: absolute;
+  left: 20px;
+  background: rgba(0, 0, 0, 0.5);
+  padding: 15px;
+  border-radius: 8px;
+  max-width: 300px;
+  color: white;
+}
+
+.tabs {
+  position: absolute;
+  bottom: 80px; /* Position it above the slider */
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  display: flex;
+}
+
+.tab-button {
+  padding: 8px 15px;
+  border: .5px solid hsla(228, 16%, 63%, 0.4);
+  background: #333;
+  color: #fff;
+  cursor: pointer;
+  flex-grow: 1;
+  border-radius: 5px;
+}
+
+.tab-button.active {
+  background: #363a43;
+  color: #fff;
+  border-radius: 5px;
+}
+
+.tab-button:first-child {
+  border-top-left-radius: 32px;
+  border-bottom-left-radius: 32px;
+}
+
+.tab-button:last-child {
+  border-top-right-radius: 32px;
+  border-bottom-right-radius: 32px;
+}
+
+h1 {
+  font-size: 1.2em;
+  margin: 0 0 5px 0;
+}
+
+p {
+  font-size: 0.9em;
+  margin: 0;
+}
+
+/* Legend styling */
+.legend-container {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  background: rgba(0, 0, 0, 0.5);
+  padding: 10px;
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  color: white;
+}
+
+.legend-gradient {
+  width: 32px;
+  height: 20px;
+  margin: 0 10px;
+  border-radius: 3px;
+}
+
+.legend-label {
+  font-size: 12px;
+}
+
+.info-war-involvement {
+margin-top:24px;
+}
