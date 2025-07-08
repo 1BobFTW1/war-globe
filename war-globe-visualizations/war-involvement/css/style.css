@@ -23,6 +23,7 @@ body {
   padding: 15px;
   border-radius: 32px;
   max-width: 300px;
+  margin-top: 48px;
 }
 
 .tabs {
@@ -127,6 +128,7 @@ p {
   padding: 10px;
   border-radius: 5px;
   z-index: 1000;
+  margin-bottom: 32px;
 }
 
 .legend-gradient {
@@ -139,4 +141,8 @@ p {
 .legend-label {
   font-size: 12px;
   white-space: nowrap;
+}
+
+.info-war-involvement {
+margin-top:24px;
 }
