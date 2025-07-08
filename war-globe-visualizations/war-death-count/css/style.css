@@ -14,8 +14,12 @@
   margin-right: 10px;
 }
 
+.info-panel {
+  max-width: 300px;
+}
+
 .info-panel h2 {
-  color: #ff5555; /* Match the red theme of the aggressor map */
+  color: #fff; /* Match the color of the rest of the text */
   margin-bottom: 15px;
 }
 

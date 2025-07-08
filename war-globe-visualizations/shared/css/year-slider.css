@@ -81,7 +81,9 @@
 }
 
 #year-range-label {
-  display: none; /* Hide the old central label */
+  font-size: 1em;
+  font-weight: bold;
+  margin: 0 15px;
 }
 
 .reset-button {
