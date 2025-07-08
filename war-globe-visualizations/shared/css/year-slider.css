@@ -60,10 +60,28 @@
   display: none;
 }
 
-#year-range-label {
+.year-label-side {
+  color: #fff;
+  font-family: 'Raleway', sans-serif;
   font-size: 1em;
   font-weight: bold;
-  margin: 0 15px;
+  padding: 0 15px;
+}
+
+.start-year {
+  left: 0;
+  bottom: 100%;
+  margin-bottom: 5px;
+}
+
+.end-year {
+  right: 0;
+  bottom: 100%;
+  margin-bottom: 5px;
+}
+
+#year-range-label {
+  display: none; /* Hide the old central label */
 }
 
 .reset-button {

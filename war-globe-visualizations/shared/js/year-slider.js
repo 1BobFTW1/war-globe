@@ -1,15 +1,16 @@
 function createYearSlider(options) {
-  const { container, label, resetButton, data, onUpdate } = options;
+  const { container, startLabel, endLabel, resetButton, data, onUpdate } = options;
 
   const years = data.map(d => d.startYear).filter(y => y !== undefined && y !== null);
   const minYear = Math.min(...years);
   const maxYear = Math.max(...years);
 
   const slider = document.querySelector(container);
-  const rangeLabel = document.querySelector(label);
+  const startYearLabel = document.querySelector(startLabel);
+  const endYearLabel = document.querySelector(endLabel);
 
-  if (!slider || !rangeLabel) {
-    console.error('Slider container or label not found');
+  if (!slider || !startYearLabel || !endYearLabel) {
+    console.error('Slider container or year labels not found');
     return null;
   }
 
@@ -29,7 +30,9 @@ function createYearSlider(options) {
 
   slider.noUiSlider.on('update', (values, handle) => {
     const [startYear, endYear] = values;
-    rangeLabel.innerHTML = `${startYear} - ${endYear}`;
+    startYearLabel.textContent = startYear;
+    endYearLabel.textContent = endYear;
+
     if (onUpdate) {
       onUpdate(startYear, endYear);
     }
