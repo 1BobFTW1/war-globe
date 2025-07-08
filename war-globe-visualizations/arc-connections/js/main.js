@@ -14,7 +14,7 @@ Promise.all([
 
   // Arc styling constants
   const OPACITY = 0.5; // Default opacity for all arcs
-  const ARC_THICKNESS = 0.3; // Line thickness
+  const ARC_THICKNESS = 0.5; // Line thickness
   
   // --- Data Grouping --- 
   const conflictsByName = {};
@@ -145,7 +145,7 @@ Promise.all([
     .globeImageUrl('https://cdn.jsdelivr.net/npm/three-globe/example/img/earth-dark.jpg')
     .backgroundImageUrl('https://cdn.jsdelivr.net/npm/three-globe/example/img/night-sky.png');
 
-  globe.pointOfView({ lat: 48.8566, lng: 2.3522, altitude: 2.5 }); // Paris, France (zoomed out)
+  globe.pointOfView({ lat: 48.8566, lng: 2.3522, altitude: 5 }); // Paris, France (zoomed out)
 
   // Disable automatic rotation for this visualization
   const controls = globe.controls();
@@ -189,7 +189,7 @@ Promise.all([
       const opacity = hoveredConflict ? 
         (arc.conflictName === hoveredConflict ? 0.9 : 0.15) : 
         OPACITY;
-      return [`rgba(255, 0, 0, ${opacity})`, `rgba(0, 128, 0, ${opacity})`];
+      return [`rgba(255, 0, 0, ${opacity})`, `rgba(150, 150, 150, ${opacity})`];
     })
     .arcDashGap(0.15)
     .arcDashInitialGap(() => Math.random())
@@ -200,15 +200,18 @@ Promise.all([
       return `${arc.conflictName}<br>${arc.initiator} → ${arc.target}<br>Total Deaths: ${arc.deaths.toLocaleString()}<br>Years: ${arc.years}`;
     })
     .arcAltitude(d => calculateArcAltitude(d.startLat, d.startLng, d.endLat, d.endLng))
-    .arcAltitudeAutoScale(0.6)
-    .transitionDuration(1000); // 1s for drawing and hover animations
+    .arcAltitudeAutoScale(0.6);
 
-  // Add countries polygons
-  globe.polygonsData(countriesData.features)
-    .polygonCapColor(() => 'rgba(200, 200, 200, 0.1)')
-    .polygonSideColor(() => 'rgba(150, 150, 150, 0.1)')
-    .polygonStrokeColor(() => 'rgba(255, 255, 255, 0.3)')
-    .polygonAltitude(0.01);
+  // Add country polygons
+  globe
+    .polygonsData(countriesData.features)
+    .polygonCapColor(() => 'rgba(200, 200, 200, 0.1)') // Main visibility
+    .polygonSideColor(() => 'rgba(150, 150, 150, 0.1)') // Side visibility
+    .polygonStrokeColor(() => 'rgba(200, 200, 200, 0.5)') // Solid white borders
+    .polygonAltitude(0.01); // Elevation
+    
+  // Set transition duration for all elements
+  globe.transitionDuration(1000);
 
   // Add a helper function for arc altitude calculation
   function calculateArcAltitude(startLat, startLng, endLat, endLng) {

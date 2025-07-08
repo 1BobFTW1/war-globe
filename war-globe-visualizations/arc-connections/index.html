@@ -26,7 +26,7 @@
   <div id="globeViz" class="globe-container"></div>
   <div class="info-panel">
     <h2>Global Conflict Visualization</h2>
-    <p>This visualization shows historical conflicts as arcs from the initiator country (red) to the target country (green).</p>
+    <p>This visualization shows historical conflicts as arcs from the initiator country (red) to the target country (gray).</p>
     <p>Hover over arcs to see conflict details.</p>
   </div>
   <div class="slider-container">
@@ -38,8 +38,12 @@
   <div class="legend">
     <h3>Legend</h3>
     <div class="legend-item">
-      <div class="color-box" style="background: linear-gradient(to right, rgba(255, 0, 0, 0.7), rgba(0, 255, 0, 0.7));"></div>
-      <span>Initiator → Target</span>
+      <div class="color-box" style="background: rgba(255, 0, 0, 0.7);"></div>
+      <span>Initiator</span>
+    </div>
+    <div class="legend-item">
+      <div class="color-box" style="background: rgba(150, 150, 150, 0.7);"></div>
+      <span>Target</span>
     </div>
   </div>
 
