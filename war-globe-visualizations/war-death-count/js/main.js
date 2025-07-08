@@ -41,7 +41,8 @@ Promise.all([
         return;
       }
       
-      const warName = row.warname;
+      // Use the correct war_name column from the CSV
+      const warName = row.war_name || `War #${warnum}`;
       const warStartYear = parseInt(row.warstrtyr) || 0;
       const warEndYear = parseInt(row.warendyr) || 0;
       
@@ -101,17 +102,27 @@ Promise.all([
 
   // Function to update stats for a country
   function updateCountryStats(countryName, deaths, warName, startYear, endYear) {
+    // Ensure war name is valid
+    const validWarName = warName || 'Unknown War';
+    
     if (!countryStats[countryName]) {
       countryStats[countryName] = { 
         totalDeaths: 0, 
         wars: new Set(), 
-        yearlyData: {} 
+        yearlyData: {},
+        warDeaths: {} // Track deaths by war name
       };
     }
     
     countryStats[countryName].totalDeaths += deaths;
-    countryStats[countryName].wars.add(warName);
+    countryStats[countryName].wars.add(validWarName);
     totalDeathsTracked += deaths;
+    
+    // Initialize war deaths tracking if not already present
+    if (!countryStats[countryName].warDeaths[validWarName]) {
+      countryStats[countryName].warDeaths[validWarName] = 0;
+    }
+    countryStats[countryName].warDeaths[validWarName] += deaths;
     
     // Store yearly data for future filtering
     // Distribute deaths evenly across war years for visualization purposes
@@ -120,9 +131,18 @@ Promise.all([
     
     for (let year = startYear; year <= endYear; year++) {
       if (!countryStats[countryName].yearlyData[year]) {
-        countryStats[countryName].yearlyData[year] = 0;
+        countryStats[countryName].yearlyData[year] = {
+          total: 0,
+          byWar: {}
+        };
       }
-      countryStats[countryName].yearlyData[year] += deathsPerYear;
+      countryStats[countryName].yearlyData[year].total += deathsPerYear;
+      
+      // Track deaths by war for each year
+      if (!countryStats[countryName].yearlyData[year].byWar[validWarName]) {
+        countryStats[countryName].yearlyData[year].byWar[validWarName] = 0;
+      }
+      countryStats[countryName].yearlyData[year].byWar[validWarName] += deathsPerYear;
     }
   }
 
@@ -132,9 +152,37 @@ Promise.all([
     countriesData.features.forEach(feature => {
       const countryName = feature.properties.ADMIN;
       if (countryStats[countryName]) {
+        // Calculate filtered war deaths for the tooltip
+        const filteredWarDeaths = {};
+        let filteredTotal = 0;
+        
+        if (filterStartYear !== null && filterEndYear !== null) {
+          // Calculate deaths by war for the filtered time period
+          for (let year = filterStartYear; year <= filterEndYear; year++) {
+            if (countryStats[countryName].yearlyData[year]) {
+              const yearData = countryStats[countryName].yearlyData[year];
+              filteredTotal += yearData.total;
+              
+              // Aggregate deaths by war
+              Object.entries(yearData.byWar).forEach(([warName, deaths]) => {
+                if (!filteredWarDeaths[warName]) {
+                  filteredWarDeaths[warName] = 0;
+                }
+                filteredWarDeaths[warName] += deaths;
+              });
+            }
+          }
+        } else {
+          // No filter, use total war deaths
+          filteredTotal = countryStats[countryName].totalDeaths;
+          filteredWarDeaths = { ...countryStats[countryName].warDeaths };
+        }
+        
         feature.properties.warData = {
           ...countryStats[countryName],
-          wars: Array.from(countryStats[countryName].wars)
+          wars: Array.from(countryStats[countryName].wars),
+          filteredTotal: filteredTotal,
+          filteredWarDeaths: filteredWarDeaths
         };
       } else {
         // No data for this country
@@ -169,12 +217,45 @@ Promise.all([
         const d = feat.properties.warData;
         const countryName = feat.properties.ADMIN;
         if (d && d.totalDeaths > 0) {
+          // Create war-specific death information for tooltip
+          let warDeathsHtml = '';
+          
+          if (d.filteredWarDeaths) {
+            // Sort wars by death count (highest first)
+            const sortedWars = Object.entries(d.filteredWarDeaths)
+              .sort((a, b) => b[1] - a[1])
+              .map(([warName, deaths]) => {
+                // Round to nearest integer for display
+                const roundedDeaths = Math.round(deaths);
+                if (roundedDeaths > 0) {
+                  return `${warName}: ${roundedDeaths.toLocaleString()} deaths`;
+                }
+                return '';
+              })
+              .filter(entry => entry !== ''); // Remove empty entries
+            
+            warDeathsHtml = sortedWars.join('<br>');
+          }
+          
+          // Show time period in tooltip if filtered
+          let periodText = '';
+          if (filterStartYear !== null && filterEndYear !== null) {
+            periodText = `<div class="tooltip-period">Period: ${filterStartYear}-${filterEndYear}</div>`;
+            
+            // If filtered total is different from overall total, show both
+            if (Math.round(d.filteredTotal) !== d.totalDeaths) {
+              periodText += `<div class="tooltip-filtered-total">Deaths in period: ${Math.round(d.filteredTotal).toLocaleString()}</div>`;
+            }
+          }
+          
           return `
             <div class="tooltip-content">
               <strong>${countryName}</strong><br/>
               Total Deaths: ${d.totalDeaths.toLocaleString()}<br/>
+              ${periodText}
               <hr>
-              Wars: ${d.wars.join(', ')}
+              <strong>Wars:</strong><br/>
+              ${warDeathsHtml}
             </div>
           `;
         }
