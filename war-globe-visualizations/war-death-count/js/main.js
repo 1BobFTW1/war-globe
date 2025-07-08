@@ -323,8 +323,9 @@ Promise.all([
   // Initialize the slider
   const slider = createYearSlider({
     container: '#year-slider',
-    label: '#year-range-label',
-    resetButton: '#reset-years',
+    startLabel: '#start-year-label',
+    endLabel: '#end-year-label',
+    resetButton: '#reset-slider-button',
     data: yearSliderData,
     onUpdate: (startYear, endYear) => {
       filterStartYear = parseInt(startYear);
