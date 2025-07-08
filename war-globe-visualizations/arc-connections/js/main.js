@@ -147,7 +147,7 @@ Promise.all([
   // Override default settings for this visualization
   globe
     .globeImageUrl('https://cdn.jsdelivr.net/npm/three-globe/example/img/earth-dark.jpg')
-    .pointOfView({ altitude: 3 }, 0); // Start with a closer view to match war-death-count
+    .pointOfView({ lat: 48.8566, lng: 2.3522, altitude: 5 }); // Paris, France (zoomed out)
 
   // Disable automatic rotation for this visualization
   const controls = globe.controls();

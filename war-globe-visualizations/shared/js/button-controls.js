@@ -13,10 +13,10 @@ window.onload = () => {
   });
   
   // Load default visualization
-  loadVisualization('arc-connections');
+  loadVisualization('war-death-count');
   
   // Highlight the active button
-  updateActiveButton('arc-connections');
+  updateActiveButton('war-death-count');
 }
 
 // Function to load a visualization
