@@ -100,6 +100,7 @@
     }
     .year-range-slider {
       -webkit-appearance: none;
+      appearance: none;
       width: 100%;
       height: 8px;
       border-radius: 4px;
@@ -218,90 +219,152 @@
   
   <div id="globeViz"></div>
 
-  <script type="module">
-    import { scaleLinear } from 'https://cdn.skypack.dev/d3-scale@4';
-    import { interpolateYlOrRd } from 'https://cdn.skypack.dev/d3-scale-chromatic@3';
-
+  <script>
     // Initialize globe
-    const world = Globe()
-      .globeImageUrl('//unpkg.com/three-globe/example/img/earth-night.jpg')
-      .backgroundImageUrl('//unpkg.com/three-globe/example/img/night-sky.png')
-      .polygonAltitude(0.01)
-      .polygonSideColor(() => 'rgba(0, 100, 0, 0.15)')
-      .polygonStrokeColor(() => '#111')
-      .polygonCapColor(feat => 'rgba(200, 200, 200, 0.7)')
-      .showAtmosphere(true)
-      .atmosphereColor('lightskyblue')
-      .atmosphereAltitude(0.1)
-      .onPolygonHover(hoverD => {
-        world
-          .polygonAltitude(d => d === hoverD ? 0.03 : 0.01)
-      })
-      (document.getElementById('globeViz'));
-      
-    console.log('Globe initialized');
+    const world = Globe();
 
-    // Set up color scale - using linear scale
-    const colorScale = d => {
-      // Manuelles Farbmapping
-      if (d <= 0) return 'rgba(200, 200, 200, 0.7)';
-      const normalized = Math.min(1, d / 10);
-      return interpolateYlOrRd(normalized);
-    };
-
-    // Track current view mode
+    // Global variables
+    let countries, warData, countryInvolvements;
     let currentMode = 'initiator';
+    let minYear, maxYear;
+    let yearFilterActive = true;
 
-    // Set up tab switching
+    // Color scale - wird dynamisch nach dem Laden der Daten konfiguriert
+
+    // DOM Elements
     const initiatorTab = document.getElementById('initiator-tab');
     const targetTab = document.getElementById('target-tab');
-
-    initiatorTab.addEventListener('click', () => {
-      if (currentMode !== 'initiator') {
-        currentMode = 'initiator';
-        updateVisualization();
-        initiatorTab.classList.add('active');
-        targetTab.classList.remove('active');
-      }
-    });
-
-    targetTab.addEventListener('click', () => {
-      if (currentMode !== 'target') {
-        currentMode = 'target';
-        updateVisualization();
-        targetTab.classList.add('active');
-        initiatorTab.classList.remove('active');
-      }
-    });
-
-    // Year range slider functionality
     const minYearInput = document.getElementById('min-year');
     const maxYearInput = document.getElementById('max-year');
     const minYearLabel = document.getElementById('min-year-label');
     const maxYearLabel = document.getElementById('max-year-label');
     const range = document.getElementById('range');
-    
-    let minYear = parseInt(minYearInput.value);
-    let maxYear = parseInt(maxYearInput.value);
-    
-    // Initialize filter state
-    let yearFilterActive = true;
-    
-    // Update range visual
-    function updateRange() {
-      const percent1 = ((minYear - 1800) / (2020 - 1800)) * 100;
-      const percent2 = ((maxYear - 1800) / (2020 - 1800)) * 100;
-      range.style.left = percent1 + '%';
-      range.style.width = (percent2 - percent1) + '%';
+
+    // Load data and initialize globe
+    Promise.all([
+      fetch('../shared/data/ne_110m_admin_0_countries.geojson').then(res => res.json()),
+      d3.csv('../shared/data/MasterList.csv')
+    ]).then(([countriesData, loadedWarData]) => {
+      countries = countriesData;
+      warData = loadedWarData;
+
+      world(document.getElementById('globeViz'))
+        .globeImageUrl('//unpkg.com/three-globe/example/img/earth-night.jpg')
+        .backgroundImageUrl('//unpkg.com/three-globe/example/img/night-sky.png')
+        .polygonsData(countries.features.filter(d => d.properties.ISO_A2 !== 'AQ'))
+        .polygonAltitude(0.01)
+        .polygonSideColor(() => 'rgba(0, 100, 0, 0.15)')
+        .polygonStrokeColor(() => '#111')
+        .onPolygonHover(hoverD => world.polygonAltitude(d => d === hoverD ? 0.04 : 0.01))
+        .polygonsTransitionDuration(300);
+
+      const years = warData.map(d => parseInt(d.warstrtyr, 10)).filter(y => !isNaN(y));
+      setupSlider(Math.min(...years), Math.max(...years));
+      updateVisualization();
+    }).catch(error => {
+      console.error('Failed to load initial data:', error);
+      alert('Could not load necessary data. Please check the console for more details.');
+    });
+
+    function processWarData(data, startYear, endYear) {
+      const involvements = { initiator: {}, target: {} };
+      const processedWars = new Set();
+      data.forEach(entry => {
+        const warId = entry.warnum;
+        const warYear = parseInt(entry.warstrtyr, 10);
+        if (yearFilterActive && (isNaN(warYear) || warYear < startYear || warYear > endYear)) return;
+        if (processedWars.has(warId)) return;
+
+        const warEntries = data.filter(d => d.warnum === warId);
+        const initiatorStates = new Set();
+        const targetStates = new Set();
+
+        warEntries.forEach(e => {
+          const roleA = parseInt(e.warolea, 10);
+          if (e.statea_name) {
+            if (roleA === 1 || roleA === 2) initiatorStates.add(e.statea_name);
+            else if (roleA === 3 || roleA === 4) targetStates.add(e.statea_name);
+          }
+          const roleB = parseInt(e.waroleb, 10);
+          if (e.stateb_name) {
+            if (roleB === 1 || roleB === 2) initiatorStates.add(e.stateb_name);
+            else if (roleB === 3 || roleB === 4) targetStates.add(e.stateb_name);
+          }
+        });
+
+        initiatorStates.forEach(state => { involvements.initiator[state] = (involvements.initiator[state] || 0) + 1; });
+        targetStates.forEach(state => { involvements.target[state] = (involvements.target[state] || 0) + 1; });
+        processedWars.add(warId);
+      });
+      return involvements;
     }
-    
-    // Update labels
+
+    function getCountryValue(feat, involvements) {
+      if (!feat || !feat.properties || !involvements || !involvements[currentMode]) return 0;
+      const countryName = feat.properties.ADMIN || feat.properties.NAME;
+      return involvements[currentMode][countryName] || 0;
+    }
+
+    function updateVisualization() {
+      if (!world || !countries || !warData) return;
+
+      countryInvolvements = processWarData(warData, minYear, maxYear);
+      const maxVal = Math.max(1, ...Object.values(countryInvolvements[currentMode]));
+      colorScale.domain([0, maxVal]);
+
+      world
+        .polygonCapColor(feat => {
+          const val = getCountryValue(feat, countryInvolvements);
+          return val === 0 ? 'rgba(200, 200, 200, 0.7)' : colorScale(val);
+        })
+        .polygonLabel(({ properties: d }) => {
+          const countryName = d.ADMIN || d.NAME;
+          const val = getCountryValue({ properties: d }, countryInvolvements);
+          const yearRange = yearFilterActive ? `(${minYear}-${maxYear})` : '';
+          return `<b>${countryName}</b><br>War Involvement as ${currentMode} ${yearRange}: <i>${val}</i>`;
+        });
+    }
+
+    function setupSlider(minDataYear, maxDataYear) {
+      minYearInput.min = maxYearInput.min = minDataYear;
+      minYearInput.max = maxYearInput.max = maxDataYear;
+      minYearInput.value = minYear = minDataYear;
+      maxYearInput.value = maxYear = maxDataYear;
+      updateLabels();
+      updateRange();
+    }
+
+    function updateRange() {
+      const rangeMin = parseInt(minYearInput.min);
+      const rangeMax = parseInt(maxYearInput.max);
+      const percent1 = ((minYear - rangeMin) / (rangeMax - rangeMin)) * 100;
+      const percent2 = ((maxYear - rangeMin) / (rangeMax - rangeMin)) * 100;
+      range.style.left = `${percent1}%`;
+      range.style.width = `${percent2 - percent1}%`;
+    }
+
     function updateLabels() {
       minYearLabel.textContent = minYear;
       maxYearLabel.textContent = maxYear;
     }
-    
-    // Event listeners for range inputs
+
+    // Event Listeners
+    initiatorTab.addEventListener('click', () => {
+      if (currentMode === 'initiator') return;
+      currentMode = 'initiator';
+      initiatorTab.classList.add('active');
+      targetTab.classList.remove('active');
+      updateVisualization();
+    });
+
+    targetTab.addEventListener('click', () => {
+      if (currentMode === 'target') return;
+      currentMode = 'target';
+      targetTab.classList.add('active');
+      initiatorTab.classList.remove('active');
+      updateVisualization();
+    });
+
     minYearInput.addEventListener('input', function() {
       minYear = parseInt(this.value);
       if (minYear > maxYear) {
@@ -312,7 +375,7 @@
       updateRange();
       updateVisualization();
     });
-    
+
     maxYearInput.addEventListener('input', function() {
       maxYear = parseInt(this.value);
       if (maxYear < minYear) {
@@ -323,234 +386,4 @@
       updateRange();
       updateVisualization();
     });
-    
-    // Initialize slider visuals
-    updateRange();
-
-    // Function to process the war data and calculate involvement counts
-    function processWarData(warData, startYear = null, endYear = null) {
-      console.log(`Processing war data with years: ${startYear}-${endYear}`);
-      const countryInvolvements = { initiator: {}, target: {} };
-      let filteredCount = 0;
-      let totalCount = 0;
-      
-      warData.forEach(entry => {
-        totalCount++;
-        const warYear = parseInt(entry.warstrtyr);
-        
-        // Skip if outside the year range
-        if (startYear !== null && endYear !== null && (isNaN(warYear) || warYear < startYear || warYear > endYear)) {
-          return;
-        }
-        
-        filteredCount++;
-        const stateA = entry['StateA Current Name'];
-        const stateB = entry['StateB Current Name'];
-        
-        // Skip if no states identified
-        if (!stateA || !stateB) return;
-        
-        // Determine roles based on warolea and waroleb
-        // 1,2 = initiator; 3,4 = target
-        const warolea = parseInt(entry.warolea);
-        const waroleb = parseInt(entry.waroleb);
-        
-        // Process StateA
-        if (warolea === 1 || warolea === 2) {
-          countryInvolvements.initiator[stateA] = (countryInvolvements.initiator[stateA] || 0) + 1;
-        } else if (warolea === 3 || warolea === 4) {
-          countryInvolvements.target[stateA] = (countryInvolvements.target[stateA] || 0) + 1;
-        }
-        
-        // Process StateB
-        if (waroleb === 1 || waroleb === 2) {
-          countryInvolvements.initiator[stateB] = (countryInvolvements.initiator[stateB] || 0) + 1;
-        } else if (waroleb === 3 || waroleb === 4) {
-          countryInvolvements.target[stateB] = (countryInvolvements.target[stateB] || 0) + 1;
-        }
-      });
-      
-      console.log(`Total wars: ${totalCount}, Filtered wars: ${filteredCount}`);
-      
-      // Count the number of countries with data
-      const initiatorCount = Object.keys(countryInvolvements.initiator).length;
-      const targetCount = Object.keys(countryInvolvements.target).length;
-      console.log(`Countries as initiator: ${initiatorCount}, as target: ${targetCount}`);
-      
-      return countryInvolvements;
-    }
-
-    // Helper function to get country value from feature
-    function getCountryValue(feat, involvements) {
-      if (!feat || !feat.properties || !involvements || !involvements[currentMode]) {
-        console.log('Invalid arguments to getCountryValue:', { feat, involvements, currentMode });
-        return 0;
-      }
-      
-      const countryName = feat.properties.ADMIN || feat.properties.NAME;
-      if (!countryName) {
-        console.log('No country name found in feature:', feat);
-        return 0;
-      }
-      
-      // Log involvements data for debugging
-      if (feat.properties.ADMIN === 'United States of America' || feat.properties.ADMIN === 'Russia') {
-        console.log(`Looking for ${feat.properties.ADMIN} in mode ${currentMode}:`, 
-                   involvements[currentMode][feat.properties.ADMIN]);
-      }
-      
-      // Try various name formats
-      const possibleNames = [
-        countryName,
-        countryName === 'United States of America' ? 'United States' : null,
-        countryName === 'United States' ? 'United States of America' : null,
-        countryName === 'UK' ? 'United Kingdom' : null,
-        countryName === 'United Kingdom' ? 'UK' : null,
-        countryName === 'Russia' ? 'Russian Federation' : null,
-        countryName === 'Russian Federation' ? 'Russia' : null,
-        // Handle multi-country entries
-        ...countryName.split(',').map(name => name.trim())
-      ].filter(name => name !== null);
-
-      // Find the first matching name in our involvements data
-      for (const name of possibleNames) {
-        if (involvements[currentMode][name] !== undefined) {
-          return involvements[currentMode][name];
-        }
-      }
-      
-      // If no match found
-      return 0;
-    }
-
-    // Update the visualization based on current mode and year range
-    function updateVisualization() {
-      if (!world || !countries || !warData) {
-        console.error('Missing required data for visualization:', { world, countries, warData });
-        return;
-      }
-      
-      console.log('Updating visualization with year range:', minYear, '-', maxYear);
-      
-      // Re-process data with current year filter
-      countryInvolvements = processWarData(warData, yearFilterActive ? minYear : null, yearFilterActive ? maxYear : null);
-      
-      // Log some sample data to verify processing
-      console.log('Sample data from countryInvolvements:');
-      const sampleCountries = ['United States', 'Russia', 'China', 'Germany', 'United Kingdom', 'France'];
-      sampleCountries.forEach(country => {
-        if (countryInvolvements[currentMode][country]) {
-          console.log(`${country}: ${countryInvolvements[currentMode][country]}`);
-        }
-      });
-      
-      // Debug output of values
-      console.log('All values for', currentMode, ':', countryInvolvements[currentMode]);
-      
-      // Force refresh of globe data
-      try {
-        // Update globe polygons with explicit color logging
-        world
-          .polygonsData(countries.features)
-          .polygonCapColor(feat => {
-            const val = getCountryValue(feat, countryInvolvements);
-            const color = colorScale(val);
-            
-            // Log all countries with values
-            if (val > 0) {
-              console.log(`Country: ${feat.properties?.ADMIN || feat.properties?.NAME}, Value: ${val}, Color: ${color}`);
-            }
-            
-            return color;
-          })
-          .polygonLabel(({ properties: d }) => {
-            const countryName = d.ADMIN || d.NAME;
-            const val = getCountryValue({ properties: d }, countryInvolvements);
-            const yearRange = yearFilterActive ? `(${minYear}-${maxYear})` : '';
-            return `
-              <b>${countryName}:</b> <br />
-              War Involvement as ${currentMode} ${yearRange}: <i>${val || 0}</i> times
-            `;
-          });
-          
-        console.log('Globe visualization updated successfully');
-      } catch (error) {
-        console.error('Error updating visualization:', error);
-      }
-    }
-
-    // Fetch war data and initialize visualization
-    let countryInvolvements;
-    let warData;
-    let countries;
-    
-    // For debugging
-    console.log('Starting data loading...');
-
-    Promise.all([
-      // Fetch war data
-      fetch('../shared/data/New-MasterList.json')
-        .then(res => {
-          if (!res.ok) {
-            throw new Error(`Failed to load war data: ${res.status}`);
-          }
-          console.log('War data loaded successfully');
-          return res.json();
-        }),
-      // Fetch country GeoJSON from the correct location
-      fetch('../shared/data/ne_110m_admin_0_countries.geojson')
-        .then(res => {
-          if (!res.ok) {
-            throw new Error(`Failed to load countries data: ${res.status}`);
-          }
-          console.log('Countries GeoJSON loaded successfully');
-          return res.json();
-        })
-    ]).then(([data, countriesData]) => {
-      console.log('All data loaded successfully');
-      console.log('Countries data features:', countriesData.features?.length);
-      countries = countriesData;
-      warData = data;
-      
-      // Process the war data
-      countryInvolvements = processWarData(data, yearFilterActive ? minYear : null, yearFilterActive ? maxYear : null);
-      console.log('Country involvements processed:', countryInvolvements);
-      
-      // Ensure world is available before updating
-      if (world) {
-        updateVisualization();
-      }
-      
-      // Initialize globe
-      try {
-        console.log('Creating globe visualization...');
-        world = Globe()(document.getElementById('globeViz'))
-          .globeImageUrl('//cdn.jsdelivr.net/npm/three-globe/example/img/earth-night.jpg')
-          .backgroundImageUrl('//cdn.jsdelivr.net/npm/three-globe/example/img/night-sky.png')
-          .lineHoverPrecision(0)
-          .width(window.innerWidth)
-          .height(window.innerHeight)
-          .polygonsData(countries.features.filter(d => d.properties.ISO_A2 !== 'AQ'))
-          .polygonAltitude(0.06)
-          .polygonSideColor(() => 'rgba(0, 100, 0, 0.15)')
-          .polygonStrokeColor(() => '#111')
-          .onPolygonHover(hoverD => world
-            .polygonAltitude(d => d === hoverD ? 0.12 : 0.06)
-            .polygonCapColor(d => {
-              if (d === hoverD) return 'steelblue';
-              const val = getCountryValue(d, countryInvolvements);
-              return val ? colorScale(val) : 'rgba(200, 200, 200, 0.7)';
-            })
-          )
-          .polygonsTransitionDuration(300);
-        console.log('Globe created successfully!');
-      } catch (error) {
-        console.error('Error creating globe:', error);
-      }
-        
-      // Initial update
-      updateVisualization();
-    });
   </script>
-</body>
-</html>
