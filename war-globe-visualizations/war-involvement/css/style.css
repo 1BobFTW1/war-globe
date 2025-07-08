@@ -40,8 +40,8 @@ body {
 }
 
 .tab-button.active {
-  background: #fff;
-  color: #000;
+  background: #363a43;
+  color: #fff;
 }
 
 .tab-button:first-child {

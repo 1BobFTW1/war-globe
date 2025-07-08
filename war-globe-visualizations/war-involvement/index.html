@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>War Involvement Globe</title>
+  <link rel="stylesheet" href="../shared/css/common.css">
+  <link rel="stylesheet" href="../shared/css/year-slider.css">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -22,11 +24,10 @@
   </div>
 
   <div class="slider-container">
+    <label for="year-slider">Year Range:</label>
     <div id="year-slider"></div>
-    <div class="slider-labels">
-        <span id="start-year">1816</span>
-        <span id="end-year">2010</span>
-    </div>
+    <div id="year-range-label">1816 - 2010</div>
+    <button class="reset-button" id="reset-years">↺</button>
   </div>
 
   <script src="//unpkg.com/globe.gl"></script>
