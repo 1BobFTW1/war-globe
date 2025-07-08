@@ -37,7 +37,8 @@ document.addEventListener('DOMContentLoaded', () => {
         .polygonCapColor(() => 'rgba(200, 200, 200, 0.7)')
         .polygonSideColor(() => 'rgba(150, 150, 150, 0.1)')
         .polygonStrokeColor(() => '#111')
-        .polygonsTransitionDuration(300);
+        .polygonsTransitionDuration(300)
+        .pointOfView({ lat: 38.8566, lng: 12.3522, altitude: 2.5 });
 
     // Fetch data
     Promise.all([
