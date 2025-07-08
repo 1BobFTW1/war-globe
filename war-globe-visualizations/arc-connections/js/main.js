@@ -205,10 +205,10 @@ Promise.all([
 
   // Add countries polygons
   globe.polygonsData(countriesData.features)
-    .polygonCapColor(() => 'rgba(200, 200, 200, 0.1)') // Light gray, semi-transparent fill
-    .polygonSideColor(() => 'rgba(0, 0, 0, 0)') // No side color for a clean outline effect
-    .polygonStrokeColor(() => '#888') // A solid gray for the outline
-    .polygonAltitude(0.02); // A bit higher to make it "float"
+    .polygonCapColor(() => 'rgba(200, 200, 200, 0.1)')
+    .polygonSideColor(() => 'rgba(150, 150, 150, 0.1)')
+    .polygonStrokeColor(() => 'rgba(255, 255, 255, 0.3)')
+    .polygonAltitude(0.01);
 
   // Add a helper function for arc altitude calculation
   function calculateArcAltitude(startLat, startLng, endLat, endLng) {
