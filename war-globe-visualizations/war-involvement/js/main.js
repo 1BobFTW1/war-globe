@@ -7,12 +7,25 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Country name mapping to handle mismatches between CSV and GeoJSON
     const countryNameMap = {
-        'United States of America': 'United States',
-        'United Kingdom': 'United Kingdom of Great Britain and Northern Ireland',
+        'United States': 'United States of America',
+        'UK': 'United Kingdom of Great Britain and Northern Ireland',
         'Russia': 'Russian Federation',
-        'Korea': 'South Korea',
-        'Vietnam': 'Vietnam, Democratic Republic of',
+        'USSR': 'Russian Federation',
+        'Korea': 'Korea, Republic of',
+        'North Korea': 'Korea, Democratic People\'s Republic of',
+        'Vietnam': 'Viet Nam',
         'Iran': 'Iran, Islamic Republic of',
+        'Turkey': 'Türkiye',
+        'Syria': 'Syrian Arab Republic',
+        'Venezuela': 'Venezuela, Bolivarian Republic of',
+        'Tanzania': 'Tanzania, United Republic of',
+        'North Yemen': 'Yemen',
+        'South Yemen': 'Yemen',
+        'Yemen': 'Yemen',
+        'Laos': 'Lao People\'s Democratic Republic',
+        'Congo': 'Congo, Democratic Republic of the',
+        'Macedonia': 'North Macedonia',
+        'Czech Republic': 'Czechia',
         // Add more mappings as needed
     };
 
@@ -76,9 +89,37 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (!data) return involvementCounts;
 
-        // First pass: count involvements based on CSV data
+        // Create a map for quick, case-insensitive lookup of GeoJSON country names
+        const geoJsonCountryNames = {};
+        if (countries) {
+            countries.forEach(c => {
+                const adminName = c.properties.ADMIN;
+                geoJsonCountryNames[adminName.toLowerCase()] = adminName;
+            });
+        }
+
+        // Helper to find the canonical GeoJSON name for a country from the CSV
+        function getGeoJsonName(csvCountryName) {
+            if (!csvCountryName) return null;
+
+            // 1. Try direct match (case-insensitive)
+            const directMatch = geoJsonCountryNames[csvCountryName.toLowerCase()];
+            if (directMatch) return directMatch;
+
+            // 2. Try the predefined name map
+            const mappedName = countryNameMap[csvCountryName];
+            if (mappedName) {
+                const mappedMatch = geoJsonCountryNames[mappedName.toLowerCase()];
+                if (mappedMatch) return mappedMatch;
+            }
+            
+            // If no match is found, log it for debugging
+            // console.log(`No match found for: ${csvCountryName}`);
+            return null;
+        }
+
+        // Count involvements
         data.forEach(d => {
-            // Check if we have valid year data
             const year = +d.start_year || +d.warstrtyr;
             if (year >= startYear && year <= endYear) {
                 const roleA = +d.warolea;
@@ -88,43 +129,19 @@ document.addEventListener('DOMContentLoaded', () => {
                 const isTargetA = roleA === 3 || roleA === 4;
                 const isInitiatorB = roleB === 1 || roleB === 2;
                 const isTargetB = roleB === 3 || roleB === 4;
-                
-                // Get country names
-                let countryA = d.statea_name;
-                let countryB = d.stateb_name;
-                
-                // Map country names to match GeoJSON
-                if (countryNameMap[countryA]) countryA = countryNameMap[countryA];
-                if (countryNameMap[countryB]) countryB = countryNameMap[countryB];
+
+                const countryA = getGeoJsonName(d.statea_name);
+                const countryB = getGeoJsonName(d.stateb_name);
 
                 if (selectedRole === 'initiator') {
-                    if (isInitiatorA) involvementCounts[countryA] = (involvementCounts[countryA] || 0) + 1;
-                    if (isInitiatorB) involvementCounts[countryB] = (involvementCounts[countryB] || 0) + 1;
+                    if (isInitiatorA && countryA) involvementCounts[countryA] = (involvementCounts[countryA] || 0) + 1;
+                    if (isInitiatorB && countryB) involvementCounts[countryB] = (involvementCounts[countryB] || 0) + 1;
                 } else { // target
-                    if (isTargetA) involvementCounts[countryA] = (involvementCounts[countryA] || 0) + 1;
-                    if (isTargetB) involvementCounts[countryB] = (involvementCounts[countryB] || 0) + 1;
+                    if (isTargetA && countryA) involvementCounts[countryA] = (involvementCounts[countryA] || 0) + 1;
+                    if (isTargetB && countryB) involvementCounts[countryB] = (involvementCounts[countryB] || 0) + 1;
                 }
             }
         });
-
-        // Second pass: map country names from CSV to GeoJSON and handle name differences
-        const geoJSONCountryMap = {};
-        if (countries) {
-            countries.forEach(country => {
-                const admin = country.properties.ADMIN;
-                geoJSONCountryMap[admin.toLowerCase()] = admin;
-            });
-        
-            // Try to map CSV country names to GeoJSON country names
-            Object.keys(involvementCounts).forEach(csvCountry => {
-                // Try exact match (case insensitive)
-                const geoCountry = geoJSONCountryMap[csvCountry.toLowerCase()];
-                if (geoCountry && geoCountry !== csvCountry) {
-                    involvementCounts[geoCountry] = involvementCounts[csvCountry];
-                    // Don't delete the original to avoid confusion
-                }
-            });
-        }
 
         return involvementCounts;
     }
