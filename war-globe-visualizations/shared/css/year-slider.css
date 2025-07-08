@@ -60,6 +60,26 @@
   display: none;
 }
 
+.year-label-side {
+  color: #fff;
+  font-family: 'Raleway', sans-serif;
+  font-size: 1em;
+  font-weight: bold;
+  padding: 0 15px;
+}
+
+.start-year {
+  left: 0;
+  bottom: 100%;
+  margin-bottom: 5px;
+}
+
+.end-year {
+  right: 0;
+  bottom: 100%;
+  margin-bottom: 5px;
+}
+
 #year-range-label {
   font-size: 1em;
   font-weight: bold;
