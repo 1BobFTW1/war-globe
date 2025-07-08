@@ -290,12 +290,12 @@ Promise.all([
     legend.selectAll('*').remove(); // Clear previous legend
     legend.append('h3').text('Total Battle Deaths');
 
-    // Create legend with red color scale matching the visualization
+    // Create legend with red color scale showing ranges instead of individual numbers
     const legendData = [
-      { color: `rgba(200, 0, 0, 0.9)`, label: `${(Math.round(maxDeaths / 1000) * 1000).toLocaleString()}+` },
-      { color: `rgba(200, 0, 0, 0.6)`, label: (Math.round(maxDeaths * 0.5 / 1000) * 1000).toLocaleString() },
-      { color: `rgba(200, 0, 0, 0.3)`, label: (Math.round(maxDeaths * 0.1 / 1000) * 1000).toLocaleString() },
-      { color: `rgba(200, 0, 0, 0.1)`, label: '1+' },
+      { color: `rgba(200, 0, 0, 0.9)`, label: `${(Math.round(maxDeaths * 0.75 / 1000) * 1000).toLocaleString()} - ${(Math.round(maxDeaths / 1000) * 1000).toLocaleString()}` },
+      { color: `rgba(200, 0, 0, 0.6)`, label: `${(Math.round(maxDeaths * 0.25 / 1000) * 1000).toLocaleString()} - ${(Math.round(maxDeaths * 0.75 / 1000) * 1000).toLocaleString()}` },
+      { color: `rgba(200, 0, 0, 0.3)`, label: `${(Math.round(maxDeaths * 0.05 / 1000) * 1000).toLocaleString()} - ${(Math.round(maxDeaths * 0.25 / 1000) * 1000).toLocaleString()}` },
+      { color: `rgba(200, 0, 0, 0.1)`, label: `1 - ${(Math.round(maxDeaths * 0.05 / 1000) * 1000).toLocaleString()}` },
     ];
 
     legendData.forEach(item => {
