@@ -17,23 +17,27 @@ body {
 
 .control-panel {
   position: absolute;
-  top: 20px;
   left: 20px;
   background: rgba(0, 0, 0, 0.5);
-  /*padding: 15px;*/
-  border-radius: 32px;
+  padding: 15px;
+  border-radius: 8px;
   max-width: 300px;
+  color: white;
 }
 
 .tabs {
+  position: absolute;
+  bottom: 80px; /* Position it above the slider */
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
   display: flex;
-  margin-bottom: 10px;
 }
 
 .tab-button {
   padding: 8px 15px;
   border: .5px solid hsla(228, 16%, 63%, 0.4);
-  background: transparent;
+  background: #333;
   color: #fff;
   cursor: pointer;
   flex-grow: 1;
