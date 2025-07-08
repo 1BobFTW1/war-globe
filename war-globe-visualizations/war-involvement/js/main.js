@@ -152,45 +152,17 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('initiatorBtn').addEventListener('click', () => switchRole('initiator'));
         document.getElementById('targetBtn').addEventListener('click', () => switchRole('target'));
 
-        // Slider setup
-        const slider = document.getElementById('year-slider');
-        const rangeLabel = document.getElementById('year-range-label');
-        const minYear = 1816;
-        const maxYear = 2010;
-
-        // Create slider
-        noUiSlider.create(slider, {
-            start: [minYear, maxYear],
-            connect: true,
-            range: {
-                'min': minYear,
-                'max': maxYear
-            },
-            step: 1,
-            tooltips: true,
-            format: {
-                to: value => Math.round(value),
-                from: value => Number(value)
+        // Create the year slider using the shared implementation
+        const slider = createYearSlider({
+            container: '#year-slider',
+            startLabel: '#start-year-label',
+            endLabel: '#end-year-label',
+            resetButton: '#reset-slider-button',
+            data: allWarData,
+            onUpdate: (startYear, endYear) => {
+                yearRange = [startYear, endYear];
+                updateVisualization();
             }
-        });
-
-        // Update label when slider changes
-        slider.noUiSlider.on('update', (values) => {
-            const [start, end] = values.map(Number);
-            rangeLabel.textContent = `${Math.round(start)} - ${Math.round(end)}`;
-        });
-
-        // Update visualization when slider changes
-        slider.noUiSlider.on('set', (values) => {
-            yearRange = values.map(Number).map(Math.round);
-            updateVisualization();
-        });
-
-        // Reset button functionality
-        document.getElementById('reset-years').addEventListener('click', () => {
-            slider.noUiSlider.set([minYear, maxYear]);
-            yearRange = [minYear, maxYear];
-            updateVisualization();
         });
     }
 

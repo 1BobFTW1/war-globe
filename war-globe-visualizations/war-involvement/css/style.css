@@ -17,11 +17,12 @@ body {
 
 .control-panel {
   position: absolute;
-  top: 20px;
-  left: 20px;
+  top: 10px;
+  left: 10px;
+  padding: 10px;
   background: rgba(0, 0, 0, 0.5);
-  padding: 15px;
-  border-radius: 32px;
+  border-radius: 10px;
+  color: white;
   max-width: 300px;
 }
 
@@ -31,29 +32,26 @@ body {
 }
 
 .tab-button {
-  padding: 8px 15px;
-  border: .5px solid hsla(228, 16%, 63%, 0.4);
-  background: transparent;
-  color: #fff;
+  flex: 1;
+  padding: 8px;
+  background: rgba(50, 50, 50, 0.7);
+  border: 1px solid #555;
+  color: white;
   cursor: pointer;
-  flex-grow: 1;
-  border-radius: 5px;
-}
-
-.tab-button.active {
-  background: #363a43;
-  color: #fff;
-  border-radius: 5px;
+  transition: background 0.3s;
 }
 
 .tab-button:first-child {
-  border-top-left-radius: 32px;
-  border-bottom-left-radius: 32px;
+  border-radius: 5px 0 0 5px;
 }
 
 .tab-button:last-child {
-  border-top-right-radius: 32px;
-  border-bottom-right-radius: 32px;
+  border-radius: 0 5px 5px 0;
+}
+
+.tab-button.active {
+  background: rgba(100, 100, 100, 0.9);
+  font-weight: bold;
 }
 
 h1 {
@@ -66,80 +64,28 @@ p {
   margin: 0;
 }
 
-.slider-container {
-    position: absolute;
-    bottom: 30px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 50%;
-    max-width: 800px;
-    background: rgba(0, 0, 0, 0.5);
-    padding: 20px;
-    border-radius: 10px;
-}
-
-#year-slider {
-    width: 100%;
-}
-
-.slider-labels {
-    display: flex;
-    justify-content: space-between;
-    margin-top: 10px;
-    font-size: 14px;
-}
-
-.noUi-target {
-    background: #555;
-    border-radius: 5px;
-    border: none;
-    height: 8px;
-}
-
-.noUi-connect {
-    background: #2980b9;
-}
-
-.noUi-handle {
-    border: 1px solid #fff;
-    border-radius: 50%;
-    background: #000;
-    box-shadow: none;
-    cursor: grab;
-}
-
-.noUi-handle:focus {
-    outline: none;
-}
-
-.noUi-handle.noUi-active {
-    cursor: grabbing;
-}
-
 /* Legend styling */
 .legend-container {
   position: absolute;
   bottom: 20px;
   right: 20px;
-  display: flex;
-  align-items: center;
   background: rgba(0, 0, 0, 0.5);
   padding: 10px;
   border-radius: 5px;
-  z-index: 1000;
-  margin-bottom: 32px;
+  display: flex;
+  align-items: center;
+  color: white;
 }
 
 .legend-gradient {
   width: 32px;
-  height: 15px;
+  height: 20px;
   margin: 0 10px;
-  border-radius: 2px;
+  border-radius: 3px;
 }
 
 .legend-label {
   font-size: 12px;
-  white-space: nowrap;
 }
 
 .info-war-involvement {

@@ -24,10 +24,10 @@
   </div>
 
   <div class="slider-container">
-    <label for="year-slider">Year Range:</label>
+    <div id="start-year-label" class="year-label-side"></div>
     <div id="year-slider"></div>
-    <div id="year-range-label">1816 - 2010</div>
-    <button class="reset-button" id="reset-years">↺</button>
+    <div id="end-year-label" class="year-label-side"></div>
+    <button id="reset-slider-button" class="reset-button">&#8634;</button>
   </div>
 
   <div class="legend-container">
@@ -40,6 +40,7 @@
   <script src="//unpkg.com/d3"></script>
   <script src="//unpkg.com/nouislider@15.5.0/dist/nouislider.min.js"></script>
   <link href="//unpkg.com/nouislider@15.5.0/dist/nouislider.min.css" rel="stylesheet">
+  <script src="../shared/js/year-slider.js"></script>
   <script src="js/main.js"></script>
 
 </body>
