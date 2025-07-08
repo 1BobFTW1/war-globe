@@ -37,3 +37,25 @@
   margin-top: 5px;
   margin-bottom: 5px;
 }
+
+/* Tooltip table styling for aligned war deaths */
+.tooltip-table {
+  width: 100%;
+  border-spacing: 0;
+  margin-top: 5px;
+}
+
+.tooltip-table td {
+  padding: 2px 0;
+  vertical-align: top;
+}
+
+.tooltip-table .war-name {
+  padding-right: 15px;
+  white-space: nowrap;
+}
+
+.tooltip-table .war-deaths {
+  text-align: right;
+  white-space: nowrap;
+}
