@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>War Involvement Globe</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <div id="globeViz"></div>
+
+  <div class="control-panel">
+    <div class="tabs">
+      <button id="initiatorBtn" class="tab-button active">Initiator</button>
+      <button id="targetBtn" class="tab-button">Target</button>
+    </div>
+    <div class="info">
+      <h1>War Involvement by Country</h1>
+      <p>This visualization shows the frequency of countries' involvement in wars, either as an initiator or a target, from 1816 to 2010.</p>
+    </div>
+  </div>
+
+  <div class="slider-container">
+    <div id="year-slider"></div>
+    <div class="slider-labels">
+        <span id="start-year">1816</span>
+        <span id="end-year">2010</span>
+    </div>
+  </div>
+
+  <script src="//unpkg.com/globe.gl"></script>
+  <script src="//unpkg.com/d3"></script>
+  <script src="//unpkg.com/nouislider@15.5.0/dist/nouislider.min.js"></script>
+  <link href="//unpkg.com/nouislider@15.5.0/dist/nouislider.min.css" rel="stylesheet">
+  <script src="js/main.js"></script>
+
+</body>
+</html>
