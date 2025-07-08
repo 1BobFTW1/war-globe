@@ -1,17 +1,26 @@
 function createYearSlider(options) {
-  const { container, startLabel, endLabel, resetButton, data, onUpdate } = options;
+  // Support both old and new label formats
+  const { container, label, startLabel, endLabel, resetButton, data, onUpdate, onReset } = options;
 
-  const years = data.map(d => d.startYear).filter(y => y !== undefined && y !== null);
+  const years = data.map(d => d.startYear || d.year).filter(y => y !== undefined && y !== null);
   const minYear = Math.min(...years);
   const maxYear = Math.max(...years);
 
   const slider = document.querySelector(container);
-  const startYearLabel = document.querySelector(startLabel);
-  const endYearLabel = document.querySelector(endLabel);
+  
+  // Support both old single label and new separate labels
+  const rangeLabel = label ? document.querySelector(label) : null;
+  const startYearLabel = startLabel ? document.querySelector(startLabel) : null;
+  const endYearLabel = endLabel ? document.querySelector(endLabel) : null;
 
-  if (!slider || !startYearLabel || !endYearLabel) {
-    console.error('Slider container or year labels not found');
+  if (!slider) {
+    console.error('Slider container not found');
     return null;
+  }
+  
+  // Check if we have at least one type of label
+  if (!rangeLabel && (!startYearLabel || !endYearLabel)) {
+    console.warn('No valid year labels found, visualization may not display years correctly');
   }
 
   noUiSlider.create(slider, {
@@ -30,8 +39,19 @@ function createYearSlider(options) {
 
   slider.noUiSlider.on('update', (values, handle) => {
     const [startYear, endYear] = values;
-    startYearLabel.textContent = startYear;
-    endYearLabel.textContent = endYear;
+    
+    // Update labels based on which format is being used
+    if (rangeLabel) {
+      rangeLabel.innerHTML = `${startYear} - ${endYear}`;
+    }
+    
+    if (startYearLabel) {
+      startYearLabel.textContent = startYear;
+    }
+    
+    if (endYearLabel) {
+      endYearLabel.textContent = endYear;
+    }
 
     if (onUpdate) {
       onUpdate(startYear, endYear);

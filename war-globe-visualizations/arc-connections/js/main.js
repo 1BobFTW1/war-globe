@@ -141,11 +141,13 @@ Promise.all([
   });
 
   // --- Globe and Slider Setup ---
-  const globe = new Globe(document.getElementById('globeViz'))
+  // Use the shared initGlobe function for consistency across visualizations
+  const globe = initGlobe('globeViz');
+  
+  // Override default settings for this visualization
+  globe
     .globeImageUrl('https://cdn.jsdelivr.net/npm/three-globe/example/img/earth-dark.jpg')
-    .backgroundImageUrl('https://cdn.jsdelivr.net/npm/three-globe/example/img/night-sky.png');
-
-  globe.pointOfView({ lat: 48.8566, lng: 2.3522, altitude: 5 }); // Paris, France (zoomed out)
+    .pointOfView({ lat: 48.8566, lng: 2.3522, altitude: 5 }); // Paris, France (zoomed out)
 
   // Disable automatic rotation for this visualization
   const controls = globe.controls();
