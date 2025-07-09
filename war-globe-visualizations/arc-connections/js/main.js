@@ -260,7 +260,7 @@ Promise.all([
           <strong>${arc.conflictName}</strong><br/>
           ${arc.initiator} → ${arc.target}
           <hr>
-          Total Deaths per War: ${arc.deaths.toLocaleString()}<br/>
+          Total War Deaths: ${arc.deaths.toLocaleString()}<br/>
           Years of Conflict: ${arc.years}
         </div>
       `;
