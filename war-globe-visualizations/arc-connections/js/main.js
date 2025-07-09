@@ -249,7 +249,7 @@ Promise.all([
         OPACITY;
       return [`rgba(255, 0, 0, ${opacity})`, `rgba(150, 150, 150, ${opacity})`];
     })
-    .arcDashGap(0.15)
+    .arcDashGap(0.5) // Modify this value to change the gap between dashes
     .arcDashInitialGap(() => Math.random())
     .arcDashAnimateTime(4000) // Speed of dashes moving along arc
     .arcStroke(ARC_THICKNESS)
